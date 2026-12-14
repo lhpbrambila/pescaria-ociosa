@@ -2,8 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BATISFERA // Pesca Abissal Contemplativa</title>
+<meta name="theme-color" content="#05080b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   :root {
     --bg-void: #05080b;
@@ -764,21 +770,137 @@
     .depth-row { flex: 0 0 158px; scroll-snap-align: start; align-content: start; }
   }
 
+  /* toque: alvos de 44px e campos de 16px (evita o zoom automático do iOS) */
+  @media (pointer: coarse) {
+    .btn, .btn[style], .nav-btn, .depth-row, select, input[type] { min-height: 44px; }
+    input[type], select, textarea { font-size: 16px !important; }
+  }
+
+  .zone-trait strong { color: var(--accent-cyan); }
+
+  .banner-offline { flex-direction: column; align-items: stretch; }
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .report-card { border: 1px solid var(--card-rarity); background: var(--bg-card); padding: 8px; font-size: 11px; }
+  .report-card svg { max-width: 100%; }
+  .report-name { color: var(--text-bright); font-weight: 600; }
+
+  .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .album-card {
+    font-family: var(--font-mono);
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--card-rarity);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .album-card:hover { background: #12202b; }
+  .album-card.unknown { border-style: dashed; }
+  .album-card.unknown svg path, .album-card.unknown svg circle { stroke: #5b7a99; }
+  .album-name { color: var(--text-bright); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+  .species-sheet { display: flex; flex-direction: column; gap: 10px; }
+  .species-sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 12px; }
+  .species-sheet dt { color: var(--text-muted); }
+  .species-sheet dd { color: var(--text-bright); text-align: right; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .m-pill.unlocked.r-0, .m-pill.unlocked.r-1, .m-pill.unlocked.r-2, .m-pill.unlocked.r-3,
+  .m-pill.unlocked.r-4, .m-pill.unlocked.r-5, .m-pill.unlocked.r-6, .m-pill.unlocked.r-7 { border-color: currentColor; }
+  .m-pill.unlocked.r-0 { color: var(--r-0); } .m-pill.unlocked.r-1 { color: var(--r-1); }
+  .m-pill.unlocked.r-2 { color: var(--r-2); } .m-pill.unlocked.r-3 { color: var(--r-3); }
+  .m-pill.unlocked.r-4 { color: var(--r-4); } .m-pill.unlocked.r-5 { color: var(--r-5); }
+  .m-pill.unlocked.r-6 { color: var(--r-6); } .m-pill.unlocked.r-7 { color: var(--r-7); }
+
+  .contract-list { display: flex; flex-direction: column; gap: 10px; }
+  .contract { border: 1px solid var(--border-dim); background: var(--bg-card); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .contract.done { border-color: var(--accent-teal); }
+  .contract-text { color: var(--text-bright); }
+  .contract-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .contract-ok { color: var(--accent-teal); font-size: 11px; }
+
+  .signal-contact {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-amber);
+    background: rgba(26, 20, 6, 0.9);
+    color: var(--accent-amber);
+    font: 600 11px var(--font-mono);
+    cursor: pointer;
+    animation: signal-pulse 1.2s ease-out infinite;
+  }
+  .signal-contact.open { display: block; }
+  @keyframes signal-pulse { from { box-shadow: 0 0 0 0 rgba(251,191,36,0.6); } to { box-shadow: 0 0 0 18px rgba(251,191,36,0); } }
+  .nav-btn.alert::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-amber); }
+
+  .sound-btn { font-size: 11px; padding: 6px 10px; }
+  .more-btn { display: none; }
+  nav { flex-wrap: wrap; overflow: visible; }
+  nav .nav-btn { flex: 1 1 auto; justify-content: center; padding: 11px 7px; font-size: 11px; gap: 5px; }
+  nav .nav-btn svg.icon { width: 13px; height: 13px; }
+
+  @media (max-width: 760px) {
+    .app-shell { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+    .brand { flex: 1; }
+    .brand h1 { font-size: 13px; letter-spacing: 1px; }
+    .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    nav#mainNav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-width: 1px 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    nav#mainNav .nav-btn {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 2px;
+      font-size: 10px;
+      min-height: 56px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      border-right: none;
+    }
+    nav#mainNav [data-tab="sonar"], nav#mainNav [data-tab="upgrades"], nav#mainNav [data-tab="album"],
+    nav#mainNav [data-tab="contracts"], nav#mainNav .more-btn, nav#mainNav.open .nav-btn { display: flex; }
+    nav#mainNav .nav-extra { display: none; }
+    nav#mainNav .more-btn { order: 1; }
+    nav#mainNav [data-tab="bestiary"], nav#mainNav [data-tab="doctrines"], nav#mainNav [data-tab="achievements"],
+    nav#mainNav [data-tab="expedition"], nav#mainNav [data-tab="settings"] { order: 2; }
+    nav#mainNav.open .nav-btn:nth-child(n) { border-top: 1px solid var(--border-dim); }
+    nav#mainNav .nav-btn.alert::after { position: absolute; margin: -34px 0 0 30px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .sonar-sweep { display: none; }
   }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 </head>
 <body>
 
 <div class="app-shell">
   <div id="offlineBanner" class="banner-offline">
     <div>
-      <strong style="color: var(--accent-teal);">RELATÓRIO DE SONDA AUTÔNOMA (OFFLINE)</strong>
+      <strong style="color: var(--accent-teal);">ENQUANTO VOCÊ ESTEVE FORA</strong>
       <div id="offlineSummary" class="mono-note" style="color: var(--text-main); margin-top: 2px;"></div>
     </div>
+    <div class="mono-note">Melhores capturas:</div>
+    <div id="offlineBest" class="report-grid"></div>
     <button class="btn" onclick="dismissOffline()">ARQUIVAR REGISTRO</button>
   </div>
 
@@ -801,6 +923,7 @@
       <span id="combCountTag">SONDA DE LONGO ALCANCE</span>
     </div>
 
+    <button type="button" id="soundToggle" class="btn sound-btn" onclick="toggleSound()">SOM: DESLIGADO</button>
     <div class="hud-metrics">
       <div class="metric">
         <span class="metric-label">
@@ -826,7 +949,7 @@
     </div>
   </header>
 
-  <nav>
+  <nav id="mainNav">
     <button class="nav-btn active" data-tab="sonar" onclick="switchTab('sonar')">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12L18 6"/><circle cx="12" cy="12" r="2"/></svg>
       SONDA &amp; CAPTURA
@@ -839,13 +962,21 @@
       <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
       DOUTRINAS DA SONDA
     </button>
+    <button class="nav-btn" data-tab="album" onclick="switchTab('album')">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>ÁLBUM</span>
+    </button>
+    <button class="nav-btn" data-tab="contracts" onclick="switchTab('contracts')">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2h6v2"/><polyline points="8 13 11 16 16 10"/></svg>
+      <span>CONTRATOS (<span id="navContractCount">0/3</span>)</span>
+    </button>
     <button class="nav-btn" data-tab="bestiary" onclick="switchTab('bestiary')">
       <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>
-      BESTIÁRIO (<span id="navCatalogPct">0.0000%</span>)
+      BESTIÁRIO <span class="nav-extra">(<span id="navCatalogPct">0.0000%</span>)</span>
     </button>
     <button class="nav-btn" data-tab="achievements" onclick="switchTab('achievements')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      CONQUISTAS (<span id="navAchCount">0/108</span>)
+      CONQUISTAS <span class="nav-extra">(<span id="navAchCount">0/108</span>)</span>
     </button>
     <button class="nav-btn" data-tab="expedition" onclick="switchTab('expedition')">
       <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
@@ -854,6 +985,10 @@
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/></svg>
       SISTEMA
+    </button>
+    <button class="nav-btn more-btn" id="moreBtn" type="button" aria-expanded="false" onclick="toggleMoreMenu()">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      MAIS
     </button>
   </nav>
 
@@ -888,6 +1023,7 @@
             </svg>
           </div>
           <span class="specimen-depth-tag" id="specimenZoneTag">0 m</span>
+          <button type="button" id="signalContact" class="signal-contact" onclick="captureSignal()">SINAL<br>RARO</button>
         </div>
 
         <div>
@@ -918,6 +1054,30 @@
         </div>
         <div id="logFeed" class="log-feed" aria-live="off"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="tab-album" class="tab-panel">
+    <div class="box">
+      <div class="box-header">
+        <span>ÁLBUM DE CRIATURAS</span>
+        <span id="albumStats">0 / 250 criaturas</span>
+      </div>
+      <div class="filters-bar">
+        <select id="albumZone" aria-label="Zona do álbum" onchange="renderAlbum()"></select>
+      </div>
+      <div id="albumGrid" class="album-grid"></div>
+    </div>
+  </section>
+
+  <section id="tab-contracts" class="tab-panel">
+    <div class="box">
+      <div class="box-header">
+        <span>CONTRATOS DO DIA</span>
+        <span>RENOVAM À MEIA-NOITE</span>
+      </div>
+      <p class="mono-note" id="contractReward"></p>
+      <div id="contractsList" class="contract-list"></div>
     </div>
   </section>
 
@@ -1177,6 +1337,20 @@
     { id: 9, name: "Singularidade Abissal", min: 43000, max: 50000, reqDepth: 43000, mult: 85000 }
   ];
 
+  // cycle: duração do ciclo | value: biomassa | rarity: sintonia extra | size: porte | mut: peso de cada mutação
+  const ZONE_TRAITS = [
+    { name: "Cardumes densos", desc: "Ciclo 10% mais rápido, biomassa 5% menor.", cycle: 0.90, value: 0.95, rarity: 0, size: 1, mut: [1, 1, 1, 1] },
+    { name: "Mar de luzes", desc: "Mutação Bioluminescente muito mais comum.", cycle: 1, value: 1, rarity: 0, size: 1, mut: [1, 3, 1, 1] },
+    { name: "Gigantismo abissal", desc: "Gigantismo muito mais comum e criaturas 30% maiores.", cycle: 1, value: 1, rarity: 0, size: 1.3, mut: [1, 1, 3, 1] },
+    { name: "Arquivo fóssil", desc: "Raridades mais frequentes (+40%), biomassa 10% menor.", cycle: 1, value: 0.9, rarity: 0.4, size: 1, mut: [1, 1, 1, 1] },
+    { name: "Pressão instável", desc: "Mutação Polimórfica muito mais comum.", cycle: 1, value: 1, rarity: 0, size: 1, mut: [1, 1, 1, 3] },
+    { name: "Veios ricos", desc: "Biomassa +25%, ciclo 10% mais lento.", cycle: 1.10, value: 1.25, rarity: 0, size: 1, mut: [1, 1, 1, 1] },
+    { name: "Jazidas de cristal", desc: "Raridades muito mais frequentes (+60%), ciclo 15% mais lento.", cycle: 1.15, value: 1, rarity: 0.6, size: 1, mut: [1, 1, 1, 1] },
+    { name: "Correntes quentes", desc: "Ciclo 15% mais rápido.", cycle: 0.85, value: 1, rarity: 0, size: 1, mut: [1, 1, 1, 1] },
+    { name: "Matéria densa", desc: "Criaturas 60% maiores e biomassa +20%, ciclo 20% mais lento.", cycle: 1.20, value: 1.2, rarity: 0, size: 1.6, mut: [1, 1, 1, 1] },
+    { name: "Realidade torcida", desc: "Todas as mutações e raridades mais frequentes.", cycle: 1, value: 1, rarity: 0.3, size: 1, mut: [1, 2, 2, 2] }
+  ];
+
   const ZONE_MILESTONES = [
     { pct: 0.01, label: "1%", bonus: 0.03 },
     { pct: 0.05, label: "5%", bonus: 0.07 },
@@ -1308,13 +1482,6 @@
       desc: (lvl) => `Permite suportar estratos profundos. Limite estrutural: ${formatNumber(getHullLimit(lvl))} m`
     },
     {
-      id: "winch",
-      name: "Automação do Guincho Contínuo",
-      baseCost: 110,
-      costGrowth: 2.15,
-      desc: (lvl) => `Reduz o ciclo de coleta automática. Intervalo atual: ${getCycleDuration(lvl).toFixed(2)}s`
-    },
-    {
       id: "bait",
       name: "Isca Biológica Sintética",
       baseCost: 240,
@@ -1380,7 +1547,7 @@
     {
       id: "stability",
       title: "RAMO III // ESTABILIDADE ESTRUTURAL",
-      subtitle: "Foco em profundidade inicial, guincho e custo de casco",
+      subtitle: "Foco em profundidade inicial e ciclo de coleta",
       nodes: [
         {
           id: "stb_1",
@@ -1405,8 +1572,8 @@
   const CHALLENGES = [
     {
       id: "ch_no_winch",
-      name: "Protocolo I: Guincho Manual-Base",
-      rule: "Proibido aprimorar Automação do Guincho Contínuo durante toda a expedição.",
+      name: "Protocolo I: Sonar Silenciado",
+      rule: "Proibido aprimorar Sonar de Ressonância Rara durante toda a expedição.",
       goal: 5e6,
       dataBonus: 0.25,
       rarityBonus: 0.10,
@@ -1457,15 +1624,17 @@
       prestigeCount: 0,
       prestigeData: 0,
       prestigeEarned: 0,
-      upgrades: { line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 },
+      upgrades: { line: 0, hull: 0, bait: 0, sonar: 0 },
       doctrines: { tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 },
       activeChallenge: null,
       queuedChallenge: null,
       completedChallenges: {},
       achievements: {},
       bestiary: {},
+      contracts: null,
       discoveryCounter: 0,
       lastTick: Date.now(),
+      clockHigh: 0,
       cycleProgress: 0
     };
   }
@@ -1651,11 +1820,9 @@
       { id: "upg_line_25", cat: "engenharia", tier: "prata", name: "Linha Interminável", desc: "Alcance nível 25 em Comprimento da Linha de Titânio.", check: () => state.upgrades.line >= 25 },
       { id: "upg_hull_10", cat: "engenharia", tier: "bronze", name: "Blindagem Estanque", desc: "Alcance nível 10 em Casco de Pressão Hidrostática.", check: () => state.upgrades.hull >= 10 },
       { id: "upg_hull_25", cat: "engenharia", tier: "prata", name: "Fortaleza Submarina", desc: "Alcance nível 25 em Casco de Pressão Hidrostática.", check: () => state.upgrades.hull >= 25 },
-      { id: "upg_winch_15", cat: "engenharia", tier: "bronze", name: "Tração Otimizada", desc: "Alcance nível 15 em Automação do Guincho Contínuo.", check: () => state.upgrades.winch >= 15 },
-      { id: "upg_winch_40", cat: "engenharia", tier: "prata", name: "Ciclo Sincronizado", desc: "Alcance nível 40 em Automação do Guincho Contínuo.", check: () => state.upgrades.winch >= 40 },
       { id: "upg_bait_15", cat: "engenharia", tier: "bronze", name: "Atrativo Químico", desc: "Alcance nível 15 em Isca Biológica Sintética.", check: () => state.upgrades.bait >= 15 },
       { id: "upg_sonar_15", cat: "engenharia", tier: "prata", name: "Eco de Alta Frequência", desc: "Alcance nível 15 em Sonar de Ressonância Rara.", check: () => state.upgrades.sonar >= 15 },
-      { id: "upg_sum_100", cat: "engenharia", tier: "ouro", name: "Engenheiro-Chefe", desc: "Some 100 níveis totais de melhorias de engenharia na mesma expedição.", check: () => (state.upgrades.line + state.upgrades.hull + state.upgrades.winch + state.upgrades.bait + state.upgrades.sonar) >= 100 },
+      { id: "upg_sum_100", cat: "engenharia", tier: "ouro", name: "Engenheiro-Chefe", desc: "Some 100 níveis totais de melhorias de engenharia na mesma expedição.", check: () => (state.upgrades.line + state.upgrades.hull + state.upgrades.bait + state.upgrades.sonar) >= 100 },
       { id: "doc_first", cat: "engenharia", tier: "bronze", name: "Primeira Doutrina", desc: "Pesquise seu primeiro nível em qualquer Doutrina da Sonda.", check: (ctx) => ctx.doctrineSum >= 1 },
       { id: "doc_tel_max", cat: "engenharia", tier: "ouro", name: "Mestre da Telemetria", desc: "Maximize todos os nós do Ramo I // Telemetria.", check: () => (state.doctrines.tel_1 >= 10 && state.doctrines.tel_2 >= 10) },
       { id: "doc_ext_max", cat: "engenharia", tier: "ouro", name: "Mestre da Extração", desc: "Maximize todos os nós do Ramo II // Extração.", check: () => (state.doctrines.ext_1 >= 15 && state.doctrines.ext_2 >= 10) },
@@ -1671,11 +1838,16 @@
       { id: "data_100", cat: "expedicao", tier: "bronze", name: "Banco de Dados", desc: "Acumule 100 Dados Abissais disponíveis.", check: () => state.prestigeData >= 100 },
       { id: "data_1000", cat: "expedicao", tier: "prata", name: "Servidor Subaquático", desc: "Acumule 1.000 Dados Abissais disponíveis.", check: () => state.prestigeData >= 1000 },
       { id: "data_10000", cat: "expedicao", tier: "ouro", name: "Arquivo Científico Global", desc: "Acumule 10.000 Dados Abissais disponíveis.", check: () => state.prestigeData >= 10000 },
-      { id: "ch_done_1", cat: "expedicao", tier: "prata", name: "Protocolo I Superado", desc: "Conclua o desafio Protocolo I: Guincho Manual-Base.", check: () => !!state.completedChallenges["ch_no_winch"] },
+      { id: "ch_done_1", cat: "expedicao", tier: "prata", name: "Protocolo I Superado", desc: "Conclua o desafio Protocolo I: Sonar Silenciado.", check: () => !!state.completedChallenges["ch_no_winch"] },
       { id: "ch_done_2", cat: "expedicao", tier: "prata", name: "Protocolo II Superado", desc: "Conclua o desafio Protocolo II: Pressão Superficial.", check: () => !!state.completedChallenges["ch_shallow"] },
       { id: "ch_done_3", cat: "expedicao", tier: "ouro", name: "Protocolo III Superado", desc: "Conclua o desafio Protocolo III: Coleta Estéril.", check: () => !!state.completedChallenges["ch_no_bait"] },
       { id: "ch_done_4", cat: "expedicao", tier: "ouro", name: "Protocolo IV Superado", desc: "Conclua o desafio Protocolo IV: Batisfera Austera.", check: () => !!state.completedChallenges["ch_austere"] },
       { id: "ch_all", cat: "expedicao", tier: "ouro", name: "Mestre dos Protocolos", desc: "Conclua todos os 4 Desafios de Expedição.", check: () => !!(state.completedChallenges["ch_no_winch"] && state.completedChallenges["ch_shallow"] && state.completedChallenges["ch_no_bait"] && state.completedChallenges["ch_austere"]) }
+    );
+
+    list.push(
+      { id: "alb_125", cat: "bestiario", tier: "prata", name: "Meio Álbum", desc: "Registre 125 criaturas no Álbum.", check: (ctx) => ctx.speciesCount >= 125 },
+      { id: "alb_250", cat: "bestiario", tier: "ouro", name: "Álbum Completo", desc: "Registre as 250 criaturas do Álbum.", check: (ctx) => ctx.speciesCount >= 250 }
     );
 
     list.push({
@@ -1700,7 +1872,9 @@
       mutationCounts: new Array(MUTATIONS.length).fill(0),
       maxWeight: 0,
       maxLength: 0,
-      maxSingleSpeciesCount: 0
+      maxSingleSpeciesCount: 0,
+      speciesCount: 0,
+      species: {}
     };
   }
 
@@ -1710,7 +1884,25 @@
     }
   }
 
-  function addEntryToStats(e) {
+  const speciesKeyOf = key => { const p = key.split("-"); return `${p[0]}-${p[2]}`; };
+
+  function trackSpecies(key, e, variants, catches) {
+    const id = speciesKeyOf(key);
+    let sp = stats.species[id];
+    if (!sp) {
+      sp = stats.species[id] = { variants: 0, count: 0, maxWeight: 0, maxLength: 0, rarMask: 0, mutMask: 0 };
+      stats.speciesCount += 1;
+    }
+    sp.variants += variants;
+    sp.count += catches;
+    sp.rarMask |= e.rarMask;
+    sp.mutMask |= 1 << e.mutationId;
+    sp.maxWeight = Math.max(sp.maxWeight, e.maxWeight);
+    sp.maxLength = Math.max(sp.maxLength, e.maxLength);
+  }
+
+  function addEntryToStats(key, e) {
+    trackSpecies(key, e, 1, e.count);
     stats.discoveredCount += 1;
     stats.discoveredByZone[e.zoneId] += 1;
     stats.mutationCounts[e.mutationId] += 1;
@@ -1722,7 +1914,7 @@
 
   function rebuildStats() {
     stats = emptyStats();
-    for (const key in state.bestiary) addEntryToStats(state.bestiary[key]);
+    for (const key in state.bestiary) addEntryToStats(key, state.bestiary[key]);
   }
 
   // Único ponto que grava uma captura no bestiário (online e offline).
@@ -1747,7 +1939,8 @@
         mutationName: fish.mutationName,
         seed: fish.seed
       };
-      addEntryToStats(entry);
+      addEntryToStats(fish.key, entry);
+      progressContracts(fish, isNew);
       return { entry, isNew };
     }
     entry.count += 1;
@@ -1763,10 +1956,13 @@
     if (entry.maxWeight > stats.maxWeight) stats.maxWeight = entry.maxWeight;
     if (entry.maxLength > stats.maxLength) stats.maxLength = entry.maxLength;
     if (entry.count > stats.maxSingleSpeciesCount) stats.maxSingleSpeciesCount = entry.count;
+    trackSpecies(fish.key, entry, 0, 1);
+    progressContracts(fish, isNew);
     return { entry, isNew };
   }
 
   function evaluateAchievements(silent = false) {
+    if (!loaded) return;
     const doctrineSum = Object.values(state.doctrines).reduce((a, b) => a + (b || 0), 0);
     const ctx = Object.assign({}, stats, {
       maxDepth: getMaxAllowedDepth(),
@@ -1865,13 +2061,11 @@
     return Math.min(50000, Math.min(getLineReach(state.upgrades.line), getHullLimit(state.upgrades.hull)));
   }
 
-  function getCycleDuration(lvl) {
-    const stbMult = 1 - ((state.doctrines.stb_2 || 0) * 0.02);
-    return Math.max(1.50, 18.0 * Math.pow(0.972, lvl) * stbMult);
-  }
+  const BASE_CYCLE = 18.0;
 
-  function isWinchMaxed() {
-    return getCycleDuration(state.upgrades.winch) <= 1.5;
+  function getCycleDuration(zoneId = state.selectedZone) {
+    const stbMult = 1 - ((state.doctrines.stb_2 || 0) * 0.02);
+    return BASE_CYCLE * stbMult * ZONE_TRAITS[zoneId].cycle;
   }
 
   function isZoneUnlocked(zone) {
@@ -1959,15 +2153,19 @@
     const pIdx = Math.floor(rngFn() * PREFIXES.length);
     const sIdx = Math.floor(rngFn() * SPECIES_BY_ZONE[zoneId].length);
     const sufIdx = Math.floor(rngFn() * SUFFIXES.length);
-    const mIdx = Math.floor(rngFn() * MUTATIONS.length);
+    const weights = ZONE_TRAITS[zoneId].mut;
+    let pick = rngFn() * weights.reduce((a, b) => a + b, 0);
+    let mIdx = 0;
+    while (mIdx < weights.length - 1 && pick >= weights[mIdx]) pick -= weights[mIdx++];
     return { pIdx, sIdx, sufIdx, mIdx, key: `${zoneId}-${pIdx}-${sIdx}-${sufIdx}-${mIdx}` };
   }
 
-  function generateFish(zoneId, rngFn = Math.random) {
+  function generateFish(zoneId, rngFn = Math.random, minRarity = 0) {
     const zone = ZONES[zoneId];
+    const trait = ZONE_TRAITS[zoneId];
     const { rarityBonus } = getChallengeBonuses();
     const docTel2 = (state.doctrines.tel_2 || 0) * 0.05;
-    const sonarBoost = 1 + (state.upgrades.sonar * 0.04) + rarityBonus + docTel2;
+    const sonarBoost = (1 + (state.upgrades.sonar * 0.04) + rarityBonus + docTel2) * (1 + trait.rarity);
 
     let roll = rngFn() * TOTAL_RARITY_WEIGHT;
     roll = roll / Math.pow(sonarBoost, 0.62);
@@ -1981,6 +2179,8 @@
         break;
       }
     }
+
+    if (rarity.id < minRarity) rarity = RARITIES[minRarity];
 
     let combo = rollCombinationIndices(zoneId, rngFn);
     const rerollChance = Math.min(0.60, (state.doctrines.tel_1 || 0) * 0.06);
@@ -1999,14 +2199,14 @@
     const depth = Math.floor(zone.min + rngFn() * (floorDepth - zone.min));
 
     const sizeFactor = 0.7 + rngFn() * 0.9 + (rarity.id * 0.22);
-    const lengthCm = (12 + zoneId * 28) * sizeFactor * (mIdx === 2 ? 1.8 : 1.0);
+    const lengthCm = (12 + zoneId * 28) * sizeFactor * (mIdx === 2 ? 1.8 : 1.0) * trait.size;
     const weightKg = Math.pow(lengthCm / 15, 2.45) * (0.4 + zoneId * 0.35);
 
     const milestoneMult = getZoneMilestoneMultiplier(zoneId, stats.discoveredByZone);
     const docExt1Mult = 1 + ((state.doctrines.ext_1 || 0) * 0.10);
     const docExt2Mult = mIdx > 0 ? (1 + ((state.doctrines.ext_2 || 0) * 0.08)) : 1;
 
-    const baseVal = 1.8 * zone.mult * rarity.mult * mutation.mult * (0.85 + rngFn() * 0.3);
+    const baseVal = 1.8 * zone.mult * trait.value * rarity.mult * mutation.mult * (0.85 + rngFn() * 0.3);
     const finalValue = baseVal * getBaitMult(state.upgrades.bait) * getPrestigeMult(state.prestigeEarned) * milestoneMult * docExt1Mult * docExt2Mult;
 
     return {
@@ -2305,8 +2505,7 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 220 140" data-family="${family}"><g${style}><g${transform}>${body}${extra}</g></g></svg>`;
   }
 
-  function performCatch() {
-    const fish = generateFish(state.selectedZone);
+  function applyCatch(fish) {
     state.currency += fish.value;
     state.totalEarnedRun += fish.value;
     state.totalCatches += 1;
@@ -2315,7 +2514,12 @@
     updateSpecimenDisplay(fish, isNew, entry.count);
     addLog(fish, isNew, entry.count);
     evaluateAchievements(false);
+    sound.catch(fish.rarity.id);
     cloudDirty = true;
+  }
+
+  function performCatch() {
+    applyCatch(generateFish(state.selectedZone));
   }
 
   function updateSpecimenDisplay(fish, isNew, catchCount) {
@@ -2367,25 +2571,41 @@
   }
 
   const MAX_OFFLINE_SAMPLES = 300000;
+  const REPORT_MIN_SECONDS = 120;
 
   // Coleta autônoma: usada ao reabrir o jogo e quando o computador volta de suspensão.
   function processOfflineProgress(elapsedSeconds) {
     if (!(elapsedSeconds >= 5)) return;
-    const cycleDur = getCycleDuration(state.upgrades.winch);
+    const cycleDur = getCycleDuration();
     const totalCatches = Math.floor(elapsedSeconds / cycleDur);
     if (totalCatches <= 0) return;
 
     clampSelectedZone();
+    ensureContracts();
     const samples = Math.min(totalCatches, MAX_OFFLINE_SAMPLES);
     const before = stats.discoveredCount;
+    const speciesBefore = stats.speciesCount;
     const iso = new Date().toISOString();
     let sampleGain = 0;
+    const best = []; // três criaturas distintas mais valiosas
+
+    const firstToday = Math.floor(samples * (1 - Math.min(1, secondsSinceMidnight() / elapsedSeconds)));
 
     for (let i = 0; i < samples; i++) {
+      contractsPaused = i < firstToday;
       const fish = generateFish(state.selectedZone);
       sampleGain += fish.value;
       recordCatch(fish, iso);
+      if (best.length < 3 || fish.value > best[best.length - 1].value) {
+        const same = best.findIndex(b => speciesKeyOf(b.key) === speciesKeyOf(fish.key));
+        if (same === -1) best.push(fish);
+        else if (fish.value > best[same].value) best[same] = fish;
+        best.sort((a, b) => b.value - a.value);
+        if (best.length > 3) best.pop();
+      }
     }
+
+    contractsPaused = false;
 
     const totalGain = sampleGain * (totalCatches / samples);
     state.currency += totalGain;
@@ -2393,8 +2613,26 @@
     state.totalCatches += totalCatches;
     cloudDirty = true;
 
+    if (elapsedSeconds < REPORT_MIN_SECONDS) return;
+    showOfflineReport([
+      `Tempo ausente: ${formatDuration(elapsedSeconds)}`,
+      `Capturas: ${formatNumber(totalCatches)}`,
+      `Créditos: +${formatNumber(totalGain)}`,
+      `Variantes novas: ${formatNumber(stats.discoveredCount - before)}`,
+      `Criaturas novas no álbum: ${stats.speciesCount - speciesBefore}`
+    ].join(" | "), best);
+  }
+
+  function showOfflineReport(summary, best) {
     document.getElementById("offlineBanner").style.display = "flex";
-    document.getElementById("offlineSummary").textContent = `Tempo ausente: ${formatDuration(elapsedSeconds)} | Capturas autônomas: ${formatNumber(totalCatches)} | Créditos coletados: +${formatNumber(totalGain)} | Novas espécies catalogadas: ${formatNumber(stats.discoveredCount - before)}`;
+    document.getElementById("offlineSummary").textContent = summary;
+    document.getElementById("offlineBest").innerHTML = best.map(fish => `
+      <div class="report-card" style="--card-rarity:var(--${fish.rarity.css})">
+        <div class="bestiary-art">${buildFishSVG(fish, 150, 96)}</div>
+        <div class="${fish.rarity.css}">${fish.rarity.name.toUpperCase()}</div>
+        <div class="report-name">${fish.name}</div>
+        <div class="mono-note">+${formatNumber(fish.value)} · ${formatNumber(fish.weightKg)} kg</div>
+      </div>`).join("");
   }
 
   function dismissOffline() {
@@ -2415,7 +2653,7 @@
   function isUpgradeBlockedByChallenge(id) {
     const ch = state.activeChallenge;
     if (!ch) return false;
-    if (ch === "ch_no_winch" && id === "winch") return true;
+    if (ch === "ch_no_winch" && id === "sonar") return true;
     if (ch === "ch_no_bait" && id === "bait") return true;
     if (ch === "ch_austere") {
       if (id === "sonar" || id === "bait") return true;
@@ -2437,7 +2675,6 @@
 
   function buyUpgrade(id) {
     if (isUpgradeBlockedByChallenge(id)) return;
-    if (id === "winch" && isWinchMaxed()) return;
     const def = UPGRADE_DEFS.find(u => u.id === id);
     if (!def) return;
     const lvl = state.upgrades[id];
@@ -2501,6 +2738,358 @@
   }
   window.toggleQueueChallenge = toggleQueueChallenge;
 
+  // ---------- contratos diários ----------
+  const FAMILY_LABELS = {
+    fish: "peixes", eel: "enguias ou serpentes", squid: "lulas", octopus: "polvos", jelly: "medusas",
+    crust: "crustáceos", trilobite: "trilobitas", shell: "amonites ou náutilos", star: "estrelas ou lírios",
+    worm: "vermes ou pepinos", colony: "criaturas coloniais", shark: "grandes predadores", entity: "entidades"
+  };
+  const CONTRACT_REWARD_CATCHES = 60; // créditos equivalentes a N capturas
+
+  const familyOfSpecies = (zoneId, sIdx) => getBodyFamily(SPECIES_BY_ZONE[zoneId][sIdx]);
+
+  function todayKey() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function unlockedZoneIds() {
+    return ZONES.filter(isZoneUnlocked).map(z => z.id);
+  }
+
+  function makeContract(type, rng) {
+    const zones = unlockedZoneIds();
+    const zone = zones[Math.floor(rng() * zones.length)];
+    const c = { type, zone, family: "fish", rarity: 2, mutation: 1, target: 1, progress: 0, paid: false };
+    if (type === "family") {
+      const sIdx = Math.floor(rng() * SPECIES_BY_ZONE[zone].length);
+      c.family = familyOfSpecies(zone, sIdx);
+      const share = SPECIES_BY_ZONE[zone].filter((_, i) => familyOfSpecies(zone, i) === c.family).length / SPECIES_PER_ZONE;
+      c.target = Math.max(5, Math.round(250 * share));
+    } else if (type === "rarity") {
+      c.target = 6 + Math.floor(rng() * 5);
+    } else if (type === "mutation") {
+      c.mutation = 1 + Math.floor(rng() * 3);
+      c.target = 40 + Math.floor(rng() * 30);
+    } else {
+      c.target = 60 + Math.floor(rng() * 60);
+    }
+    return c;
+  }
+
+  function generateContracts(day) {
+    const rng = mulberry32(hashString(`${day}|${state.saveId}`));
+    const third = rng() < 0.5 ? "mutation" : "new";
+    return { day, bonus: false, list: ["family", "rarity", third].map(t => makeContract(t, rng)) };
+  }
+
+  function ensureContracts() {
+    const day = todayKey();
+    if (!state.contracts || day > state.contracts.day) { // voltar o relógio não renova
+      state.contracts = generateContracts(day);
+      return true;
+    }
+    return false;
+  }
+
+  // Depois de uma nova expedição as zonas fundas fecham: refaz o que ainda não foi concluído.
+  function refreshOpenContracts() {
+    ensureContracts();
+    const rng = mulberry32(hashString(`${state.contracts.day}|${state.saveId}|${state.prestigeCount}`));
+    state.contracts.list = state.contracts.list.map(c => c.paid || isZoneUnlocked(ZONES[c.zone]) ? c : makeContract(c.type, rng));
+  }
+
+  function describeContract(c) {
+    const zone = ZONES[c.zone].name;
+    if (c.type === "family") return `Capture ${c.target} ${FAMILY_LABELS[c.family]} em ${zone}.`;
+    if (c.type === "rarity") return `Capture ${c.target} espécimes Raros ou melhores em ${zone}.`;
+    if (c.type === "mutation") return `Capture ${c.target} espécimes com ${MUTATIONS[c.mutation].name} em ${zone}.`;
+    return `Catalogue ${c.target} variantes inéditas em ${zone}.`;
+  }
+
+  function contractMatches(c, fish, isNew) {
+    if (fish.zoneId !== c.zone) return false;
+    if (c.type === "family") return familyOfSpecies(fish.zoneId, Number(fish.key.split("-")[2])) === c.family;
+    if (c.type === "rarity") return fish.rarity.id >= c.rarity;
+    if (c.type === "mutation") return fish.mutationId === c.mutation;
+    return isNew;
+  }
+
+  function expectedCatchValue() {
+    const zones = unlockedZoneIds();
+    const zone = ZONES[zones[zones.length - 1]];
+    const docExt1 = 1 + (state.doctrines.ext_1 || 0) * 0.10;
+    return 1.8 * zone.mult * 1.24 * 1.34 * getBaitMult(state.upgrades.bait) * getPrestigeMult(state.prestigeEarned) *
+      getZoneMilestoneMultiplier(zone.id, stats.discoveredByZone) * docExt1;
+  }
+
+  let contractsPaused = false; // capturas anteriores à meia-noite não contam para hoje
+
+  function secondsSinceMidnight() {
+    const now = new Date();
+    return now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  }
+
+  function progressContracts(fish, isNew) {
+    if (!state.contracts || contractsPaused) return;
+    for (const c of state.contracts.list) {
+      if (c.paid || !contractMatches(c, fish, isNew)) continue;
+      c.progress += 1;
+      if (c.progress < c.target) continue;
+      c.paid = true;
+      const reward = expectedCatchValue() * CONTRACT_REWARD_CATCHES;
+      state.currency += reward;
+      state.totalEarnedRun += reward;
+      notify(`CONTRATO CUMPRIDO: +${formatNumber(reward)} créditos`);
+      if (!state.contracts.bonus && state.contracts.list.every(x => x.paid)) {
+        state.contracts.bonus = true;
+        state.prestigeData += 1;
+        state.prestigeEarned += 1;
+        notify("TRÊS CONTRATOS DO DIA: +1 Dado Abissal");
+      }
+    }
+  }
+
+  function renderContracts() {
+    const box = document.getElementById("contractsList");
+    if (!state.contracts) return;
+    const done = state.contracts.list.filter(c => c.paid).length;
+    setText("navContractCount", `${done}/3`);
+    setHTML(box, state.contracts.list.map(c => {
+      const open = isZoneUnlocked(ZONES[c.zone]);
+      const here = state.selectedZone === c.zone;
+      return `
+        <div class="contract ${c.paid ? "done" : ""}">
+          <div class="contract-text">${describeContract(c)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${(c.progress / c.target * 100).toFixed(1)}%"></div></div>
+          <div class="contract-foot">
+            <span class="mono-note">${c.progress} / ${c.target} · ${ZONE_TRAITS[c.zone].name}</span>
+            ${c.paid ? '<span class="contract-ok">CUMPRIDO</span>'
+              : here ? '<span class="contract-ok">SONDA NO LOCAL</span>'
+              : `<button class="btn" ${open ? "" : "disabled"} onclick="selectZone(${c.zone})">${open ? "IR PARA A ZONA" : "ZONA BLOQUEADA"}</button>`}
+          </div>
+        </div>`;
+    }).join(""));
+    setText("contractReward", `Cada contrato paga cerca de ${formatNumber(expectedCatchValue() * CONTRACT_REWARD_CATCHES)} créditos. Os três do dia rendem +1 Dado Abissal${state.contracts.bonus ? " (já recebido hoje)" : ""}.`);
+  }
+
+  function notify(text) {
+    logs.unshift({ time: new Date().toTimeString().slice(0, 8), name: text, rarity: { css: "r-6" }, isAchievement: true, tierLabel: "CONTRATO" });
+    if (logs.length > 45) logs.pop();
+    renderLogFeed();
+  }
+
+  // ---------- álbum de criaturas ----------
+  const FAMILY_LORE = {
+    fish: ["Nada em pequenos grupos e desconfia de qualquer luz.", "Mantém-se imóvel até a presa encostar.", "Sobe à noite e desaparece antes do amanhecer."],
+    eel: ["Ondula rente às paredes da fenda, quase sem gastar energia.", "A mandíbula abre mais do que o corpo parece permitir.", "Enrola-se em nós quando o sonar a toca."],
+    squid: ["Muda de cor mesmo onde não há quem veja.", "Ataca com dois braços e recua num jato.", "Seus olhos captam o brilho mais fraco da coluna d'água."],
+    octopus: ["Explora cada fresta com um braço de cada vez.", "Flutua aberto como um guarda-chuva.", "Guarda objetos que caem da superfície."],
+    jelly: ["Pulsa devagar e deixa a corrente decidir o caminho.", "Seus filamentos acendem quando algo os rompe.", "Quase invisível até o feixe atravessá-la."],
+    crust: ["Caminha no lodo em fila, um atrás do outro.", "A carapaça guarda marcas de muitas mudas.", "Come o que os outros deixam cair."],
+    trilobite: ["Julgava-se extinto até o primeiro contato.", "Enrola-se numa esfera blindada quando ameaçado.", "Arrasta um sulco reto no sedimento por quilômetros."],
+    shell: ["Regula o ar nas câmaras para subir sem nadar.", "Cada anel da concha registra uma maré.", "Espreita com os tentáculos recolhidos."],
+    star: ["Move-se tão devagar que o sonar a confunde com pedra.", "Regenera um braço perdido em poucas semanas.", "Abre os braços contra a corrente para filtrar alimento."],
+    worm: ["Vive em tubos que ele mesmo constrói.", "Revira o sedimento e mantém o fundo vivo.", "Reage ao calor antes de reagir à luz."],
+    colony: ["Não é um animal, mas centenas trabalhando como um.", "Cada bolsa tem uma única função na colônia.", "Pode atingir o comprimento de um submarino."],
+    shark: ["Circula a batisfera antes de se afastar.", "Fareja sangue através de camadas inteiras de água.", "Cicatrizes antigas cobrem seu flanco."],
+    entity: ["Os instrumentos discordam sobre o seu tamanho.", "O registro aparece antes do contato.", "Permanece na tela depois que o sonar é desligado."]
+  };
+  const ZONE_LORE = [
+    "Ainda alcança a luz do sol.", "Vive na penumbra, onde quase tudo produz a própria luz.", "Nunca viu o dia.",
+    "Habita a planície sem fim de lodo fino.", "Resiste a pressões que esmagariam aço comum.", "Ronda as bordas de placas em movimento.",
+    "Foi encontrado em cavidades de cristal sob o manto.", "Prospera junto a chaminés de água fervente.",
+    "Seu corpo é mais denso que a rocha ao redor.", "Ninguém sabe dizer de onde veio."
+  ];
+
+  function speciesLore(zoneId, name) {
+    const pool = FAMILY_LORE[getBodyFamily(name)];
+    return `${ZONE_LORE[zoneId]} ${pool[hashString(name) % pool.length]}`;
+  }
+
+  const bitCount = mask => mask.toString(2).replace(/0/g, "").length;
+  const VARIANTS_PER_SPECIES = PREFIXES.length * SUFFIXES.length * MUTATIONS.length;
+
+  function albumArt(zoneId, sIdx, sp, w, h) {
+    const name = SPECIES_BY_ZONE[zoneId][sIdx];
+    const best = sp ? 31 - Math.clz32(sp.rarMask) : 0;
+    return buildFishSVG({ name, zoneId, seed: hashString(`album-${zoneId}-${sIdx}`), silhouette: !sp, rarity: RARITIES[best], mutationId: 0 }, w, h);
+  }
+
+  function renderAlbum() {
+    const select = document.getElementById("albumZone");
+    const zoneId = Number(select.value);
+    let zoneFound = 0;
+    const cards = SPECIES_BY_ZONE[zoneId].map((name, sIdx) => {
+      const sp = stats.species[`${zoneId}-${sIdx}`];
+      if (sp) zoneFound += 1;
+      const best = sp ? RARITIES[31 - Math.clz32(sp.rarMask)] : null;
+      return `
+        <button type="button" class="album-card ${sp ? "" : "unknown"}" style="--card-rarity:var(--${best ? best.css : "border-dim"})" onclick="openSpecies(${zoneId},${sIdx})">
+          <div class="bestiary-art">${albumArt(zoneId, sIdx, sp, "100%", 96)}</div>
+          <span class="album-name">${sp ? name : "???"}</span>
+          <span class="mono-note">${sp ? `${sp.variants.toLocaleString("pt-BR")} ${sp.variants === 1 ? "variante" : "variantes"}` : "Não registrada"}</span>
+        </button>`;
+    }).join("");
+    setHTML(document.getElementById("albumGrid"), cards);
+    setText("albumStats", `${stats.speciesCount} / ${ZONES.length * SPECIES_PER_ZONE} criaturas · ${zoneFound} / ${SPECIES_PER_ZONE} nesta zona`);
+  }
+  window.renderAlbum = renderAlbum;
+
+  function openSpecies(zoneId, sIdx) {
+    const sp = stats.species[`${zoneId}-${sIdx}`];
+    const name = SPECIES_BY_ZONE[zoneId][sIdx];
+    const node = document.createElement("div");
+    node.className = "species-sheet";
+    node.innerHTML = `
+      <div class="bestiary-art">${albumArt(zoneId, sIdx, sp, "100%", 180)}</div>
+      ${sp ? `
+        <p>${speciesLore(zoneId, name)}</p>
+        <dl>
+          <dt>Habitat</dt><dd>${ZONES[zoneId].name}</dd>
+          <dt>Capturas</dt><dd>${formatNumber(sp.count)}</dd>
+          <dt>Variantes vistas</dt><dd>${sp.variants.toLocaleString("pt-BR")} de ${VARIANTS_PER_SPECIES.toLocaleString("pt-BR")}</dd>
+          <dt>Maior massa</dt><dd>${formatNumber(sp.maxWeight)} kg</dd>
+          <dt>Maior comprimento</dt><dd>${formatNumber(sp.maxLength)} cm</dd>
+        </dl>
+        <div class="chip-row">${MUTATIONS.map((m, i) => `<span class="m-pill ${sp.mutMask & (1 << i) ? "unlocked" : ""}">${m.name.replace("Mutação ", "")}</span>`).join("")}</div>
+        <div class="chip-row">${RARITIES.map((r, i) => `<span class="m-pill ${sp.rarMask & (1 << i) ? `unlocked ${r.css}` : ""}">${r.name}</span>`).join("")}</div>
+        <p class="mono-note">${bitCount(sp.mutMask)}/4 formas · ${bitCount(sp.rarMask)}/8 raridades</p>`
+      : `<p class="mono-note">Criatura ainda não registrada. Pesque em ${ZONES[zoneId].name} para revelar a ficha.</p>`}`;
+    askModal(sp ? name : "Registro vazio", [node], [{ label: "FECHAR", value: true }]);
+  }
+  window.openSpecies = openSpecies;
+
+  // ---------- sinais raros ----------
+  const SIGNAL_WINDOW_MS = 45000;
+  let signalExpires = 0;
+  let nextSignalAt = 0;
+
+  const signalDelay = () => (7 + Math.random() * 9) * 60000;
+
+  function setSignal(visible) {
+    const el = document.getElementById("signalContact");
+    el.classList.toggle("open", visible);
+    document.querySelector('.nav-btn[data-tab="sonar"]').classList.toggle("alert", visible);
+    if (visible) {
+      el.style.left = `${18 + Math.random() * 56}%`;
+      el.style.top = `${22 + Math.random() * 44}%`;
+      sound.signal();
+    }
+  }
+
+  function tickSignal() {
+    const now = Date.now();
+    if (!nextSignalAt) nextSignalAt = now + signalDelay();
+    if (signalExpires && now > signalExpires) {
+      signalExpires = 0;
+      setSignal(false);
+    }
+    if (!signalExpires && now >= nextSignalAt && !document.hidden) {
+      signalExpires = now + SIGNAL_WINDOW_MS;
+      nextSignalAt = now + signalDelay();
+      setSignal(true);
+    }
+  }
+
+  function captureSignal() {
+    if (!signalExpires || suspended) return;
+    signalExpires = 0;
+    setSignal(false);
+    applyCatch(generateFish(state.selectedZone, Math.random, 2));
+    saveGame();
+    updateUI();
+  }
+  window.captureSignal = captureSignal;
+
+  // ---------- som ambiente (sintetizado, desligado por padrão) ----------
+  const SOUND_KEY = "batisfera_sound";
+  const sound = (() => {
+    let ctx = null, master = null, enabled = false;
+    try { enabled = localStorage.getItem(SOUND_KEY) === "1"; } catch (e) { /* sem armazenamento */ }
+
+    function build() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      ctx = new Ctx();
+      master = ctx.createGain();
+      master.gain.value = 0.6;
+      master.connect(ctx.destination);
+      // pressão: dois tons graves e ruído filtrado
+      [[48, 0.05], [72.5, 0.025]].forEach(([freq, vol]) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.frequency.value = freq;
+        g.gain.value = vol;
+        osc.connect(g).connect(master);
+        osc.start();
+      });
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        data[i] = last * 3.5;
+      }
+      const noise = ctx.createBufferSource(), low = ctx.createBiquadFilter(), g = ctx.createGain();
+      noise.buffer = buffer;
+      noise.loop = true;
+      low.type = "lowpass";
+      low.frequency.value = 220;
+      g.gain.value = 0.12;
+      noise.connect(low).connect(g).connect(master);
+      noise.start();
+      return true;
+    }
+
+    function tone(freq, delay, length, volume) {
+      if (!enabled || !ctx || ctx.state !== "running") return;
+      const at = ctx.currentTime + delay;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(volume, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      osc.connect(g).connect(master);
+      osc.start(at);
+      osc.stop(at + length + 0.05);
+    }
+
+    function resume() {
+      if (!enabled || (!ctx && !build())) return;
+      if (ctx.state !== "running" && !document.hidden) ctx.resume();
+    }
+
+    return {
+      get enabled() { return enabled; },
+      resume,
+      pause() { if (ctx && ctx.state === "running") ctx.suspend(); },
+      toggle() {
+        enabled = !enabled;
+        try { localStorage.setItem(SOUND_KEY, enabled ? "1" : "0"); } catch (e) { /* sem armazenamento */ }
+        if (enabled) { resume(); tone(620, 0.1, 1.2, 0.08); }
+        else if (ctx) ctx.suspend();
+      },
+      catch(rarityId) {
+        if (rarityId >= 4) [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.14, 0.9, 0.07));
+        else tone(880, 0, 0.5, 0.035); // eco do sonar
+      },
+      signal() { tone(1320, 0, 0.25, 0.08); tone(1320, 0.35, 0.25, 0.06); }
+    };
+  })();
+
+  function updateSoundButton() {
+    const btn = document.getElementById("soundToggle");
+    btn.textContent = sound.enabled ? "SOM: LIGADO" : "SOM: DESLIGADO";
+    btn.setAttribute("aria-pressed", String(sound.enabled));
+  }
+
+  function toggleSound() {
+    sound.toggle();
+    updateSoundButton();
+  }
+  window.toggleSound = toggleSound;
+
   // ---------- diálogo próprio (confirmações e conflitos) ----------
   let modalQueue = Promise.resolve();
   function askModal(title, lines, buttons) {
@@ -2510,6 +3099,7 @@
       const body = document.getElementById("modalBody");
       body.textContent = "";
       lines.forEach(line => {
+        if (line instanceof Node) { body.appendChild(line); return; }
         const p = document.createElement("p");
         p.textContent = line;
         body.appendChild(p);
@@ -2581,10 +3171,11 @@
     state.totalEarnedRun = 0;
     state.selectedZone = 0;
     state.cycleProgress = 0;
-    state.upgrades = { line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 };
+    state.upgrades = { line: 0, hull: 0, bait: 0, sonar: 0 };
 
     state.activeChallenge = state.queuedChallenge || null;
     state.queuedChallenge = null;
+    refreshOpenContracts();
 
     commitAction();
     switchTab("sonar");
@@ -2645,6 +3236,7 @@
     const pills = ZONE_MILESTONES.map(m => `<span class="m-pill ${ratio >= m.pct ? "unlocked" : ""}" title="+${Math.round(m.bonus * 100)}% Biomassa">${m.label}</span>`).join("");
     setHTML(document.getElementById("zoneDetail"), `
       <div>Catalogados: ${found.toLocaleString("pt-BR")} / ${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")}</div>
+      <div class="zone-trait"><strong>${ZONE_TRAITS[zone.id].name}</strong><br>${ZONE_TRAITS[zone.id].desc}</div>
       <div>Biomassa <b>x${formatNumber(zone.mult)}</b> · Marcos <b>x${getZoneMilestoneMultiplier(zone.id, stats.discoveredByZone).toFixed(2)}</b></div>
       <div class="milestone-pills">${pills}</div>
       <div>${next ? `Faltam ${(Math.ceil(COMBINATIONS_PER_ZONE * next.pct) - found).toLocaleString("pt-BR")} espécies para o marco ${next.label} (+${Math.round(next.bonus * 100)}%).` : "Zona completa."}</div>
@@ -2679,13 +3271,14 @@
     }
 
     updateDepthGauge();
+    renderContracts();
+    if (document.getElementById("tab-album").classList.contains("active")) renderAlbum();
 
     setHTML(document.getElementById("upgradesContainer"), UPGRADE_DEFS.map(def => {
       const lvl = state.upgrades[def.id];
       const cost = getUpgradeCost(def, lvl);
       const blocked = isUpgradeBlockedByChallenge(def.id);
-      const maxed = def.id === "winch" && isWinchMaxed();
-      const canBuy = !blocked && !maxed && state.currency >= cost;
+      const canBuy = !blocked && state.currency >= cost;
       return `
         <div class="upgrade-item">
           <div class="upgrade-desc">
@@ -2693,7 +3286,7 @@
             <div class="upgrade-sub">${def.desc(lvl)}</div>
           </div>
           <button class="btn" ${canBuy ? '' : 'disabled'} onclick="buyUpgrade('${def.id}')">
-            ${blocked ? "BLOQUEADO PELO DESAFIO" : maxed ? "VELOCIDADE MÁXIMA" : `APRIMORAR // ${formatNumber(cost)}`}
+            ${blocked ? "BLOQUEADO PELO DESAFIO" : `APRIMORAR // ${formatNumber(cost)}`}
           </button>
         </div>
       `;
@@ -2986,8 +3579,24 @@
   }
   window.renderBestiary = renderBestiary;
 
+  const PRIMARY_TABS = ["sonar", "upgrades", "album", "contracts"];
+
+  function closeMoreMenu() {
+    document.getElementById("mainNav").classList.remove("open");
+    const more = document.getElementById("moreBtn");
+    more.setAttribute("aria-expanded", "false");
+    const active = document.querySelector(".nav-btn.active[data-tab]");
+    more.classList.toggle("active", !!active && !PRIMARY_TABS.includes(active.dataset.tab));
+  }
+
+  function toggleMoreMenu() {
+    const open = document.getElementById("mainNav").classList.toggle("open");
+    document.getElementById("moreBtn").setAttribute("aria-expanded", String(open));
+  }
+  window.toggleMoreMenu = toggleMoreMenu;
+
   function switchTab(tabName) {
-    document.querySelectorAll(".nav-btn").forEach(btn => {
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.tab === tabName);
     });
     document.querySelectorAll(".tab-panel").forEach(panel => {
@@ -2995,6 +3604,9 @@
     });
     if (tabName === "bestiary") { updateFilterZoneCounts(); renderBestiary(); }
     if (tabName === "achievements") { renderAchievements(); }
+    if (tabName === "album") { document.getElementById("albumZone").value = state.selectedZone; renderAlbum(); }
+    closeMoreMenu();
+    window.scrollTo(0, 0);
     updateUI();
   }
   window.switchTab = switchTab;
@@ -3072,6 +3684,7 @@
     ["currency", "totalEarnedRun", "cycleProgress"].forEach(k => { st[k] = num(raw[k]); });
     ["actions", "totalCatches", "prestigeCount", "prestigeData", "discoveryCounter"].forEach(k => { st[k] = int(raw[k]); });
     st.lastTick = num(raw.lastTick, Date.now());
+    st.clockHigh = num(raw.clockHigh);
     for (const k in st.upgrades) st.upgrades[k] = Math.min(2000, int(raw.upgrades && raw.upgrades[k]));
     for (const k in st.doctrines) st.doctrines[k] = Math.min(findDoctrine(k).maxLvl, int(raw.doctrines && raw.doctrines[k]));
     st.prestigeEarned = Math.max(int(raw.prestigeEarned), st.prestigeData + getSpentData(st.doctrines));
@@ -3095,13 +3708,34 @@
     }
     st.discoveryCounter = Math.max(st.discoveryCounter, maxOrder, count);
     st.selectedZone = ZONES[int(raw.selectedZone)] ? int(raw.selectedZone) : 0;
+    st.contracts = sanitizeContracts(raw.contracts);
     return st;
+  }
+
+  function sanitizeContracts(raw) {
+    if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw.day) || !Array.isArray(raw.list) || raw.list.length !== 3) return null;
+    const list = raw.list.map(c => {
+      if (!c || !["family", "rarity", "mutation", "new"].includes(c.type) || !ZONES[int(c.zone, -1)]) return null;
+      const target = Math.min(10000, Math.max(1, int(c.target, 1)));
+      return {
+        type: c.type,
+        zone: int(c.zone),
+        family: Object.prototype.hasOwnProperty.call(FAMILY_LABELS, c.family) ? c.family : "fish",
+        rarity: 2,
+        mutation: MUTATIONS[int(c.mutation)] ? int(c.mutation) : 1,
+        target,
+        progress: Math.min(target, int(c.progress)),
+        paid: !!c.paid
+      };
+    });
+    return list.every(Boolean) ? { day: raw.day, bonus: !!raw.bonus, list } : null;
   }
 
   function adoptState(next) {
     state = next;
     rebuildStats();
     clampSelectedZone();
+    ensureContracts();
   }
 
   // ---------- armazenamento local: localStorage (rápido) + IndexedDB (sem o limite de ~5 MB) ----------
@@ -3109,6 +3743,11 @@
   let suspended = false; // outra aba assumiu o jogo
   let isResetting = false;
   let dbPromise = null;
+  // marcador pequeno: prova que existe um save mesmo quando o IndexedDB não responde
+  const MARKER_KEY = "batisfera_save_marker";
+  // só a aba dona da sessão grava
+  const OWNER_KEY = "batisfera_owner";
+  const SESSION_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   function openDb() {
     if (dbPromise) return dbPromise;
@@ -3136,7 +3775,10 @@
       } catch (e) { resolve(null); }
     });
   }
-  const idbGet = key => idbRequest("readonly", store => store.get(key));
+  const READ_FAILED = Symbol("falha de leitura");
+  // undefined = não existe; READ_FAILED = não foi possível ler
+  const idbRead = key => idbRequest("readonly", store => store.get(key)).then(v => v === null ? READ_FAILED : v);
+  const idbGet = key => idbRead(key).then(v => v === READ_FAILED ? null : v);
   const idbSet = (key, value) => idbRequest("readwrite", store => store.put(value, key));
   const idbClear = () => idbRequest("readwrite", store => store.clear());
 
@@ -3153,13 +3795,38 @@
     el.style.color = color;
   }
 
+  function ownsSession() {
+    if (suspended) return false;
+    const owner = lsGet(OWNER_KEY);
+    if (owner && owner !== SESSION_ID) {
+      suspendTab();
+      return false;
+    }
+    return true;
+  }
+
+  function suspendTab() {
+    if (suspended) return;
+    suspended = true;
+    cloudReady = false;
+    askModal("Jogo aberto em outra aba", [
+      "Esta aba foi pausada para as duas não sobrescreverem o mesmo save."
+    ], [{ label: "CONTINUAR NESTA ABA", value: true, css: "btn-primary" }]).then(() => location.reload());
+  }
+
   function saveGame() {
-    if (isResetting || !loaded || suspended) return;
+    if (isResetting || !loaded || !ownsSession()) return;
     state.lastTick = Date.now();
+    state.clockHigh = Math.max(state.clockHigh, state.lastTick);
+    const stamp = state.lastTick;
     const json = JSON.stringify(serializeState());
     const inLs = lsSet(SAVE_KEY, json);
-    if (!inLs) lsRemove(SAVE_KEY); // nunca deixar uma cópia velha para trás
+    if (inLs) lsSet(MARKER_KEY, String(stamp));
     idbSet("save", json).then(ok => {
+      if (ok && !inLs) {
+        lsRemove(SAVE_KEY); // não cabe mais aqui: o IndexedDB passa a ser a cópia oficial
+        lsSet(MARKER_KEY, String(stamp));
+      }
       if (!ok && !inLs) setSaveStatus("FALHA AO SALVAR: EXPORTE SEU SAVE AGORA", "var(--accent-red)");
     });
   }
@@ -3171,18 +3838,26 @@
 
   async function loadGame() {
     const rawLs = lsGet(SAVE_KEY);
-    const rawIdb = await idbGet("save");
+    const rawIdb = await idbRead("save");
     const rawLegacy = lsGet(LEGACY_SAVE_KEY);
-    let best = [parseSave(rawLs), parseSave(rawIdb)]
-      .filter(Boolean)
-      .sort((a, b) => (b.lastTick || 0) - (a.lastTick || 0))[0];
+    const fromLs = parseSave(rawLs);
+    const fromIdb = rawIdb === READ_FAILED ? null : parseSave(rawIdb);
+
+    // Existe um save mais novo que não conseguimos ler: não começar do zero nem gravar por cima.
+    if (rawIdb === READ_FAILED && Number(lsGet(MARKER_KEY)) > (fromLs ? fromLs.lastTick : 0)) {
+      await askModal("Não foi possível ler o save", [
+        "O navegador não respondeu ao abrir o armazenamento. Nada foi apagado.",
+        "Feche outras abas do jogo e tente de novo."
+      ], [{ label: "TENTAR DE NOVO", value: true, css: "btn-primary" }]);
+      location.reload();
+      return new Promise(() => {});
+    }
+
+    let best = [fromLs, fromIdb].filter(Boolean).sort((a, b) => (b.lastTick || 0) - (a.lastTick || 0))[0];
     const migrating = !best && !!rawLegacy;
     if (migrating) best = parseSave(rawLegacy);
-
-    if (!best && (rawLs || rawIdb || rawLegacy)) {
-      // save ilegível: preservar o original em vez de sobrescrevê-lo
-      await idbSet("corrupted", rawIdb || rawLs || rawLegacy);
-    }
+    const rawAny = rawLs || (rawIdb === READ_FAILED ? null : rawIdb) || rawLegacy;
+    if (!best && rawAny) await idbSet("corrupted", rawAny); // save ilegível: preservar o original
 
     rebuildStats();
     if (best) {
@@ -3194,13 +3869,17 @@
       }
     }
     loaded = true;
-    if (best) {
-      processOfflineProgress(Math.max(0, (Date.now() - state.lastTick) / 1000));
-    }
+    ensureContracts();
+    if (best) processOfflineProgress(offlineSeconds());
     if (migrating) {
       if (await idbSet("backup_v2", rawLegacy)) lsRemove(LEGACY_SAVE_KEY);
     }
     saveGame();
+  }
+
+  // Tempo ausente, sem contar de novo um período já coletado (relógio atrasado e adiantado).
+  function offlineSeconds() {
+    return Math.max(0, (Date.now() - Math.max(state.lastTick, state.clockHigh)) / 1000);
   }
 
   // ---------- Supabase ----------
@@ -3267,9 +3946,10 @@
     activeUserId = user.id;
     currentCloudUser = user;
     cloudReady = false;
+    conflictDeferred = false;
     updateCloudUI();
     setCloudStatus("CONECTADO // SINCRONIZANDO...", "var(--accent-cyan)");
-    queueCloud(reconcileCloud);
+    requestReconcile();
   }
 
   function updateCloudUI() {
@@ -3293,9 +3973,10 @@
 
   // force = sobrescreve; senão só grava se ninguém mais gravou desde a última sincronização.
   async function pushCloud(force) {
-    if (suspended) return false;
+    if (!ownsSession()) return false;
     const meta = getCloudMeta();
-    if (!force && !(meta && meta.syncedAt)) {
+    // com um envio sem resposta, conferir a nuvem antes de enviar de novo
+    if (!force && (!meta || !meta.syncedAt || meta.pendingTick)) {
       cloudReady = false;
       await reconcileCloud();
       return false;
@@ -3305,6 +3986,12 @@
     const sentActions = state.actions;
     const save_data = serializeState();
     cloudDirty = false;
+    // se a resposta se perder, o lastTick identifica que a linha da nuvem é deste envio
+    lsSet(CLOUD_META_KEY, JSON.stringify({
+      userId: currentCloudUser.id, saveId: save_data.saveId,
+      syncedAt: meta ? meta.syncedAt : null, actions: meta ? meta.actions : sentActions,
+      pendingTick: save_data.lastTick, pendingActions: sentActions
+    }));
 
     let response;
     if (!force) {
@@ -3338,15 +4025,57 @@
 
   async function applyCloudRow(row) {
     const next = sanitizeState(row.save_data);
-    await idbSet("backup", JSON.stringify(serializeState())); // cópia do que será substituído
+    await idbSet("backup_auto", JSON.stringify(serializeState())); // cópia do que será substituído
+    if (next.saveId === state.saveId) mergeCollection(next, state);
     adoptState(next);
-    processOfflineProgress(Math.max(0, (Date.now() - state.lastTick) / 1000));
+    processOfflineProgress(offlineSeconds());
     setCloudMeta(row.updated_at);
     cloudReady = true;
     cloudDirty = false;
     saveGame();
     refreshAll();
     setCloudStatus(`SAVE CARREGADO DA NUVEM (${clock()})`, "var(--accent-teal)");
+  }
+
+  // Coleção e troféus só crescem: ao trocar de lado, nada do outro aparelho se perde.
+  function mergeCollection(into, from) {
+    for (const key in from.bestiary) {
+      const a = into.bestiary[key], b = from.bestiary[key];
+      if (!a) {
+        into.bestiary[key] = Object.assign({}, b);
+        continue;
+      }
+      a.count = Math.max(a.count, b.count);
+      a.maxWeight = Math.max(a.maxWeight, b.maxWeight);
+      a.maxLength = Math.max(a.maxLength, b.maxLength);
+      a.rarMask |= b.rarMask;
+      a.rarityId = 31 - Math.clz32(a.rarMask);
+      if (b.discoveredAt && (!a.discoveredAt || b.discoveredAt < a.discoveredAt)) a.discoveredAt = b.discoveredAt;
+      if (b.lastCaughtAt && (!a.lastCaughtAt || b.lastCaughtAt > a.lastCaughtAt)) a.lastCaughtAt = b.lastCaughtAt;
+    }
+    for (const id in from.achievements) {
+      if (!into.achievements[id] || from.achievements[id] < into.achievements[id]) into.achievements[id] = from.achievements[id];
+    }
+    Object.assign(into.completedChallenges, from.completedChallenges);
+    into.totalCatches = Math.max(into.totalCatches, from.totalCatches);
+    into.discoveryCounter = Math.max(into.discoveryCounter, from.discoveryCounter, Object.keys(into.bestiary).length);
+  }
+
+  let conflictDeferred = false;
+  let reconcileQueued = false;
+  function requestReconcile() {
+    if (reconcileQueued || !currentCloudUser || suspended) return;
+    reconcileQueued = true;
+    queueCloud(async () => {
+      try { await reconcileCloud(); }
+      finally { reconcileQueued = false; }
+    });
+  }
+
+  // sem primeira sincronia (rede caiu): tentar de novo
+  function retryCloud() {
+    if (currentCloudUser && !cloudReady && !conflictDeferred) requestReconcile();
+    else if (!document.hidden) autoCloudSave();
   }
 
   const isTrivial = st => st.prestigeCount === 0 && st.actions === 0 && num(st.totalCatches) < 200;
@@ -3363,7 +4092,7 @@
   }
 
   async function reconcileCloud() {
-    if (!currentCloudUser) return;
+    if (!currentCloudUser || !ownsSession()) return;
     const userId = currentCloudUser.id;
     const row = await fetchCloudRow();
     if (!currentCloudUser || currentCloudUser.id !== userId) return;
@@ -3373,7 +4102,12 @@
     }
 
     const remote = row.save_data;
-    const meta = getCloudMeta();
+    let meta = getCloudMeta();
+    // 0. um envio nosso chegou ao servidor, mas a resposta se perdeu
+    if (meta && meta.pendingTick && remote.saveId === state.saveId && remote.lastTick === meta.pendingTick) {
+      meta = { userId, saveId: state.saveId, syncedAt: row.updated_at, actions: meta.pendingActions };
+      lsSet(CLOUD_META_KEY, JSON.stringify(meta));
+    }
     // 1. a nuvem é exatamente o que este aparelho enviou: o local é a continuação
     if (meta && meta.syncedAt === row.updated_at) {
       await pushCloud(true);
@@ -3381,10 +4115,13 @@
     }
 
     let choice = null;
-    if (meta) {
-      // 2. outro aparelho gravou; quem não teve ações do jogador desde a última sincronia cede
-      if (state.actions === meta.actions) choice = "remote";
-      else if (int(remote.actions) === meta.actions) choice = "local";
+    if (meta && meta.syncedAt) {
+      // 2. outro aparelho gravou o MESMO save: cede quem não teve ações do jogador
+      if (remote.saveId === state.saveId) {
+        const localExp = state.prestigeCount, remoteExp = int(remote.prestigeCount);
+        if (state.actions === meta.actions && remoteExp >= localExp) choice = "remote";
+        else if (int(remote.actions) === meta.actions && localExp >= remoteExp) choice = "local";
+      }
     } else if (isTrivial(state) || dominates(remote, state)) {
       choice = "remote";
     } else if (isTrivial(Object.assign({ prestigeCount: 0, actions: 0 }, remote))) {
@@ -3396,20 +4133,34 @@
       choice = await askModal("Dois progressos diferentes", [
         describeSave("NUVEM", remote),
         describeSave("ESTE APARELHO", state),
-        "Escolha qual manter. O outro será substituído (uma cópia do aparelho fica em backup local)."
+        "Escolha qual manter. O outro fica guardado em backup local."
       ], [
         { label: "DECIDIR DEPOIS", value: "later" },
         { label: "USAR NUVEM", value: "remote", css: "btn-primary" },
         { label: "MANTER ESTE APARELHO", value: "local", css: "btn-amber" }
       ]);
       if (!currentCloudUser || currentCloudUser.id !== userId) return;
+      if (choice === "remote" || choice === "local") {
+        const latest = await fetchCloudRow();
+        if (!latest || latest.updated_at !== row.updated_at) {
+          await reconcileCloud(); // a nuvem mudou enquanto o diálogo estava aberto
+          return;
+        }
+        await idbSet("backup_conflict", JSON.stringify(choice === "remote" ? serializeState() : remote));
+      }
     }
 
+    conflictDeferred = choice !== "remote" && choice !== "local";
     if (choice === "remote") {
       await applyCloudRow(row);
     } else if (choice === "local") {
-      await idbSet("backup_cloud", JSON.stringify(remote));
+      if (remote.saveId === state.saveId) {
+        mergeCollection(state, sanitizeState(remote));
+        rebuildStats();
+        refreshAll();
+      }
       await pushCloud(true);
+      saveGame();
     } else {
       cloudReady = false;
       setCloudStatus("SINCRONIZAÇÃO PAUSADA // USE ENVIAR OU BAIXAR", "var(--accent-amber)");
@@ -3706,6 +4457,7 @@
     if (!ok) return false;
     await idbSet("backup", JSON.stringify(serializeState()));
     next.saveId = state.saveId; // continua sendo o save deste aparelho
+    next.clockHigh = state.clockHigh;
     next.actions = Math.max(next.actions, state.actions);
     next.lastTick = Date.now();
     adoptState(next);
@@ -3730,15 +4482,30 @@
   }
   window.importSave = importSave;
 
+  const BACKUP_SLOTS = [
+    ["backup_conflict", "CONFLITO DE NUVEM"],
+    ["backup", "ANTES DE IMPORTAR"],
+    ["backup_auto", "ANTES DA ÚLTIMA SINCRONIA"],
+    ["backup_v2", "VERSÃO ANTIGA"],
+    ["corrupted", "SAVE ILEGÍVEL"]
+  ];
+
   async function restoreBackup() {
-    const raw = await idbGet("backup") || await idbGet("backup_v2");
-    let next;
-    try { next = sanitizeState(JSON.parse(raw)); }
-    catch (e) {
+    const found = [];
+    for (const [key, label] of BACKUP_SLOTS) {
+      try {
+        const next = sanitizeState(JSON.parse(await idbGet(key)));
+        found.push({ label, next });
+      } catch (e) { /* vazio ou ilegível */ }
+    }
+    if (!found.length) {
       setSaveStatus("NENHUM BACKUP LOCAL DISPONÍVEL", "var(--accent-amber)");
       return;
     }
-    if (await replaceProgress(next, "Restaurar o backup local?", "RESTAURAR")) {
+    const picked = await askModal("Qual backup restaurar?",
+      found.map(f => describeSave(f.label, f.next)),
+      [{ label: "CANCELAR", value: null }].concat(found.map(f => ({ label: f.label, value: f, css: "btn-primary" }))));
+    if (picked && await replaceProgress(picked.next, "Restaurar este backup?", "RESTAURAR")) {
       setSaveStatus("BACKUP RESTAURADO", "var(--accent-teal)");
     }
   }
@@ -3795,6 +4562,8 @@
 
   function initFilters() {
     buildDepthGauge();
+    const albumZone = document.getElementById("albumZone");
+    ZONES.forEach(z => albumZone.add(new Option(z.name, z.id)));
     const fZone = document.getElementById("filterZone");
     ZONES.forEach(z => {
       const opt = document.createElement("option");
@@ -3816,12 +4585,17 @@
 
   let lastFrame = Date.now();
   function gameLoop() {
-    if (suspended) return;
+    if (!ownsSession()) return;
+    if (ensureContracts()) updateUI();
+    tickSignal();
     const now = Date.now();
-    const dt = Math.max(0, (now - lastFrame) / 1000);
+    let dt = Math.max(0, (now - lastFrame) / 1000);
+    // salto grande (suspensão): só vale o que passar do maior horário já visto
+    if (dt > 120) dt = Math.max(0, (now - Math.max(lastFrame, state.clockHigh)) / 1000);
     lastFrame = now;
+    state.clockHigh = Math.max(state.clockHigh, now);
 
-    const cycleDur = getCycleDuration(state.upgrades.winch);
+    const cycleDur = getCycleDuration();
 
     if (dt > Math.max(120, cycleDur * 10)) {
       // o computador dormiu ou a aba ficou congelada
@@ -3846,23 +4620,30 @@
   }
 
   async function claimSingleTab() {
-    if (!window.BroadcastChannel) return;
-    const channel = new BroadcastChannel("batisfera");
-    channel.onmessage = e => {
-      if (e.data !== "takeover" || suspended) return;
-      saveGame();
-      suspended = true;
-      cloudReady = false;
-      askModal("Jogo aberto em outra aba", [
-        "Esta aba foi pausada para as duas não sobrescreverem o mesmo save."
-      ], [{ label: "CONTINUAR NESTA ABA", value: true, css: "btn-primary" }]).then(() => location.reload());
-    };
-    channel.postMessage("takeover");
-    await new Promise(resolve => setTimeout(resolve, 150)); // tempo para a outra aba salvar
+    if (window.BroadcastChannel) {
+      const channel = new BroadcastChannel("batisfera");
+      channel.onmessage = e => {
+        if (e.data !== "takeover" || suspended) return;
+        saveGame(); // ainda é a dona neste instante
+        suspendTab();
+      };
+      channel.postMessage("takeover");
+      await new Promise(resolve => setTimeout(resolve, 150)); // tempo para a outra aba salvar
+    }
+    lsSet(OWNER_KEY, SESSION_ID);
+  }
+
+  // PWA: só funciona publicado em https (ou localhost), junto de sw.js e do manifest.
+  function registerServiceWorker() {
+    const secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (secure && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(e => console.warn("PWA indisponível:", e.message));
+    }
   }
 
   async function boot() {
     initFilters();
+    updateSoundButton();
     rebuildStats();
     updateUI();
     await claimSingleTab();
@@ -3872,13 +4653,17 @@
     initSupabase();
     setInterval(gameLoop, 250);
     setInterval(saveGame, 15000);
-    setInterval(() => { if (!document.hidden) autoCloudSave(); }, 60000);
+    setInterval(retryCloud, 60000);
+    window.addEventListener("online", retryCloud);
+    ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, sound.resume, { passive: true }));
+    registerServiceWorker();
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sound.pause(); else sound.resume();
       if (document.hidden) {
         saveGame();
         autoCloudSave();
       } else if (currentCloudUser && !suspended) {
-        queueCloud(reconcileCloud); // confere se outro aparelho avançou
+        requestReconcile(); // confere se outro aparelho avançou
       }
     });
     window.addEventListener("pagehide", saveGame);
