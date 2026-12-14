@@ -12,7 +12,7 @@
     --border-dim: #18232e;
     --border-active: #2c4257;
     --text-main: #c2d1df;
-    --text-muted: #5c7185;
+    --text-muted: #8196aa;
     --text-bright: #eef6fc;
     --accent-cyan: #38bdf8;
     --accent-teal: #14b8a6;
@@ -101,7 +101,7 @@
   }
 
   .metric-label {
-    font-size: 10px;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--text-muted);
@@ -220,7 +220,7 @@
     position: absolute;
     top: 8px;
     left: 10px;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-muted);
   }
 
@@ -228,7 +228,7 @@
     position: absolute;
     bottom: 8px;
     right: 10px;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-muted);
   }
 
@@ -255,7 +255,7 @@
 
   .stat-cell span:first-child {
     display: block;
-    font-size: 10px;
+    font-size: 11px;
     color: var(--text-muted);
   }
 
@@ -374,31 +374,6 @@
     color: var(--text-muted);
   }
 
-  .zone-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 8px;
-  }
-
-  .zone-card {
-    border: 1px solid var(--border-dim);
-    background-color: var(--bg-card);
-    padding: 10px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .zone-card.selected {
-    border-color: var(--accent-cyan);
-  }
-
-  .zone-card.locked {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-
   .milestone-pills {
     display: flex;
     gap: 4px;
@@ -406,7 +381,7 @@
   }
 
   .m-pill {
-    font-size: 9px;
+    font-size: 11px;
     padding: 1px 5px;
     border: 1px solid var(--border-dim);
     color: var(--text-muted);
@@ -432,6 +407,8 @@
     font-family: var(--font-mono);
     font-size: 12px;
     padding: 8px 10px;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .bestiary-grid {
@@ -577,7 +554,7 @@
   }
 
   .tier-badge {
-    font-size: 9px;
+    font-size: 11px;
     padding: 1px 6px;
     border: 1px solid currentColor;
     text-transform: uppercase;
@@ -603,6 +580,193 @@
   .platina-banner.completed {
     border-color: var(--accent-cyan);
     background-color: #091721;
+  }
+
+  /* ---------- layout de mergulho ---------- */
+  .dive-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 340px;
+    grid-template-areas: "gauge stage log";
+    gap: 16px;
+    align-items: stretch;
+  }
+  .dive-layout > * { min-width: 0; }
+  .gauge-box { grid-area: gauge; padding: 12px; }
+  .stage-box { grid-area: stage; }
+  .log-box { grid-area: log; }
+  .log-box .log-feed { flex: 1 1 0; height: auto; min-height: 320px; }
+
+  .depth-gauge { display: flex; flex-direction: column; gap: 2px; position: relative; }
+  .depth-row {
+    --fill: 0%;
+    font-family: var(--font-mono);
+    text-align: left;
+    color: var(--text-main);
+    background: var(--water);
+    border: 1px solid transparent;
+    border-left: 3px solid var(--border-active);
+    padding: 6px 8px;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 8px;
+    font-size: 11px;
+    position: relative;
+  }
+  .depth-row::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: var(--fill);
+    background: var(--accent-teal);
+  }
+  .depth-row strong { color: var(--text-bright); font-size: 11px; grid-column: 1 / -1; }
+  .depth-row span { color: var(--text-muted); }
+  .depth-row:hover:not(.locked) { border-color: var(--border-active); }
+  .depth-row.selected { border-color: var(--accent-cyan); border-left-color: var(--accent-cyan); }
+  .depth-row.selected strong { color: var(--accent-cyan); }
+  .depth-row.locked { opacity: 0.7; cursor: not-allowed; }
+
+  .zone-detail {
+    border-top: 1px solid var(--border-dim);
+    padding-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .zone-detail b { color: var(--accent-teal); font-weight: 600; }
+  .zone-detail .milestone-pills { flex-wrap: wrap; }
+
+  /* ---------- palco do espécime ---------- */
+  .specimen-stage {
+    --rarity: #7f94a8;
+    --water-top: #0b2a3f;
+    --water-bottom: #05121c;
+    height: auto;
+    min-height: 300px;
+    flex: 1 1 300px;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--water-top), var(--water-bottom));
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .specimen-stage.rare { border-color: var(--rarity); box-shadow: inset 0 0 40px -12px var(--rarity); }
+  .specimen-stage.legend { animation: legend-flash 1.4s ease-out 2; }
+  .specimen-holder { position: absolute; inset: 24px 8px; z-index: 1; }
+  .specimen-holder.emerge { animation: emerge 0.9s ease-out; }
+  .specimen-holder svg { animation: drift 7s ease-in-out infinite; }
+  .specimen-meta-tag, .specimen-depth-tag { z-index: 2; }
+
+  .snow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -200px;
+    bottom: 0;
+    pointer-events: none;
+    background-repeat: repeat;
+  }
+  .snow-far {
+    background-image:
+      radial-gradient(1px 1px at 23px 41px, rgba(194,209,223,0.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 131px 112px, rgba(194,209,223,0.25) 50%, transparent 51%),
+      radial-gradient(1px 1px at 77px 173px, rgba(194,209,223,0.3) 50%, transparent 51%);
+    background-size: 200px 200px;
+    animation: snowfall 38s linear infinite;
+  }
+  .snow-near {
+    background-image:
+      radial-gradient(2px 2px at 54px 88px, rgba(194,209,223,0.3) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 169px 29px, rgba(56,189,248,0.3) 50%, transparent 51%);
+    background-size: 200px 200px;
+    animation: snowfall 19s linear infinite;
+  }
+  .sonar-sweep {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(from 0deg, transparent 0 300deg, rgba(56,189,248,0.10) 360deg);
+    animation: sweep 6s linear infinite;
+  }
+  .cycle-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .progress-fill { transition: width 0.25s linear; }
+
+  @keyframes snowfall { to { transform: translateY(200px); } }
+  @keyframes sweep { to { transform: rotate(360deg); } }
+  @keyframes drift { 0%, 100% { transform: translate(0, -3px); } 50% { transform: translate(6px, 4px); } }
+  @keyframes emerge { from { opacity: 0; transform: translateY(46px) scale(0.85); } to { opacity: 1; transform: none; } }
+  @keyframes legend-flash { 30% { box-shadow: inset 0 0 120px 0 var(--rarity); } }
+
+  /* ---------- raridade ---------- */
+  .bestiary-card[data-rarity="3"], .bestiary-card[data-rarity="4"], .bestiary-card[data-rarity="5"],
+  .bestiary-card[data-rarity="6"], .bestiary-card[data-rarity="7"] { border-color: var(--card-rarity); }
+  .bestiary-card[data-rarity="5"], .bestiary-card[data-rarity="6"], .bestiary-card[data-rarity="7"] {
+    box-shadow: inset 0 0 28px -14px var(--card-rarity);
+  }
+  .log-entry.log-rare { border-left: 2px solid currentColor; padding-left: 6px; }
+  .bestiary-art { background: linear-gradient(180deg, #0a1c2a, var(--bg-void)); border: 1px solid var(--border-dim); display: flex; justify-content: center; }
+  .bestiary-art svg { max-width: 100%; }
+
+  /* ---------- diálogo ---------- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 5, 8, 0.82);
+    z-index: 50;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-cyan);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-card strong { color: var(--text-bright); font-size: 14px; }
+  .modal-card p { margin-bottom: 6px; }
+  .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+
+  @media (max-width: 1100px) {
+    .dive-layout { grid-template-columns: 240px minmax(0, 1fr); grid-template-areas: "gauge stage" "gauge log"; }
+    .log-box .log-feed { flex: none; height: 290px; min-height: 0; }
+  }
+
+  @media (max-width: 760px) {
+    .app-shell { padding: 8px; gap: 10px; }
+    .dive-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "gauge" "log"; gap: 10px; }
+    .box { padding: 12px; }
+    header { padding: 10px 12px; }
+    .brand span { display: none; }
+    .hud-metrics { width: 100%; justify-content: space-between; gap: 8px; }
+    .metric-label svg.icon { display: none; }
+    .nav-btn { padding: 10px 12px; }
+    .specimen-stage { min-height: 230px; flex-basis: 230px; }
+    .depth-gauge { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; }
+    .depth-row { flex: 0 0 158px; scroll-snap-align: start; align-content: start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .sonar-sweep { display: none; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -695,72 +859,64 @@
 
   <!-- ABA 1: SONDA & CAPTURA -->
   <section id="tab-sonar" class="tab-panel active">
-    <div class="box">
-      <div class="box-header">
-        <span>SELETOR DE ESTRATO BATIMÉTRICO &amp; MARCOS DE CATALOGAÇÃO (0m - 50.000m)</span>
-        <span id="maxDepthInfo">LIMITE OPERACIONAL: 250 m</span>
+    <div class="dive-layout">
+      <div class="box gauge-box">
+        <div class="box-header">
+          <span>COLUNA D'ÁGUA</span>
+          <span id="maxDepthInfo">LIMITE: 250 m</span>
+        </div>
+        <div id="zoneGrid" class="depth-gauge"></div>
+        <div id="zoneDetail" class="zone-detail"></div>
       </div>
-      <div class="mono-note" id="zoneMilestoneSummary">
-        Marcos por camada: 10% (+10% Biomassa da Zona) | 25% (+25% Biomassa da Zona) | 50% (+60% Biomassa da Zona) | 100% (+150% Biomassa da Zona).
-      </div>
-      <div id="zoneGrid" class="zone-list"></div>
-    </div>
 
-    <div class="grid-2">
-      <div class="box">
+      <div class="box stage-box">
         <div class="box-header">
           <span>ESPÉCIME EM ANÁLISE</span>
           <span id="specimenRarityBadge" class="r-0">AGUARDANDO SINAL</span>
         </div>
 
-        <div class="specimen-stage">
+        <div class="specimen-stage" id="specimenStage">
+          <div class="snow snow-far" aria-hidden="true"></div>
+          <div class="snow snow-near" aria-hidden="true"></div>
+          <div class="sonar-sweep" aria-hidden="true"></div>
           <span class="specimen-meta-tag" id="specimenCodeTag">ID: ---</span>
-          <div id="specimenSvgContainer">
-            <svg width="220" height="140" viewBox="0 0 220 140">
-              <line x1="20" y1="70" x2="200" y2="70" stroke="#18232e" stroke-width="1" stroke-dasharray="4 4"/>
-              <line x1="110" y1="15" x2="110" y2="125" stroke="#18232e" stroke-width="1" stroke-dasharray="4 4"/>
-              <text x="110" y="74" fill="#5c7185" font-family="monospace" font-size="10" text-anchor="middle">NENHUM CONTATO</text>
+          <div id="specimenSvgContainer" class="specimen-holder">
+            <svg width="100%" height="100%" viewBox="0 0 220 140">
+              <circle cx="110" cy="70" r="46" fill="none" stroke="#2c4257" stroke-dasharray="3 5"/>
+              <circle cx="110" cy="70" r="24" fill="none" stroke="#2c4257" stroke-dasharray="3 5"/>
+              <text x="110" y="73" fill="#8196aa" font-family="monospace" font-size="8" text-anchor="middle">NENHUM CONTATO</text>
             </svg>
           </div>
           <span class="specimen-depth-tag" id="specimenZoneTag">0 m</span>
         </div>
 
-        <div class="specimen-info">
-          <div class="specimen-title" id="specimenName">Sonda em Posição</div>
-          <div class="mono-note" id="specimenDesc">Aguarde o ciclo automático de recolhimento do guincho da batisfera.</div>
-          <div class="specimen-stats">
-            <div class="stat-cell">
-              <span>MASSA</span>
-              <span id="specimenWeight">---</span>
-            </div>
-            <div class="stat-cell">
-              <span>COMPRIMENTO</span>
-              <span id="specimenLength">---</span>
-            </div>
-            <div class="stat-cell">
-              <span>VALOR DE COLETA</span>
-              <span id="specimenValue">---</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
-            <span>CICLO DE RECOLHIMENTO AUTOMÁTICO</span>
+        <div>
+          <div class="cycle-row">
+            <span>CICLO DE RECOLHIMENTO</span>
             <span id="cycleTimerLabel">0.0s / 18.0s</span>
           </div>
           <div class="progress-track">
             <div id="cycleProgressFill" class="progress-fill"></div>
           </div>
         </div>
+
+        <div class="specimen-info">
+          <div class="specimen-title" id="specimenName">Sonda em Posição</div>
+          <div class="mono-note" id="specimenDesc">Aguarde o ciclo automático de recolhimento do guincho da batisfera.</div>
+          <div class="specimen-stats">
+            <div class="stat-cell"><span>MASSA</span><span id="specimenWeight">---</span></div>
+            <div class="stat-cell"><span>COMPRIMENTO</span><span id="specimenLength">---</span></div>
+            <div class="stat-cell"><span>VALOR DE COLETA</span><span id="specimenValue">---</span></div>
+          </div>
+        </div>
       </div>
 
-      <div class="box">
+      <div class="box log-box">
         <div class="box-header">
-          <span>REGISTRO TELEMÉTRICO DE BORDO</span>
+          <span>TELEMETRIA DE BORDO</span>
           <span id="totalCatchesLabel">CAPTURAS: 0</span>
         </div>
-        <div id="logFeed" class="log-feed"></div>
+        <div id="logFeed" class="log-feed" aria-live="off"></div>
       </div>
     </div>
   </section>
@@ -784,7 +940,7 @@
         <span>DADOS ABISSAIS DISPONÍVEIS: <strong id="docDataDisplay" style="color:var(--accent-cyan);">0</strong></span>
       </div>
       <p class="mono-note">
-        Invista Dados Abissais permanentes nos três ramos de doutrina científica. O bônus base passivo dos Dados Abissais é calculado sobre o seu saldo disponível.
+        Invista Dados Abissais permanentes nos três ramos de doutrina científica. O bônus passivo (+10% por Dado) considera todos os Dados já conquistados: pesquisar não reduz o seu multiplicador.
       </p>
       <div id="doctrinesContainer" class="grid-3"></div>
     </div>
@@ -854,7 +1010,7 @@
           </div>
         </div>
         <div style="min-width:180px; flex:1; max-width:280px;">
-          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:4px;">
             <span>PROGRESSO DA PLATINA</span>
             <span id="platinaPctLabel">0.0%</span>
           </div>
@@ -955,8 +1111,8 @@
       </div>
       <div id="cloudLoggedPanel" style="display:none; flex-wrap:wrap; gap:10px; align-items:center;">
         <span class="mono-note" style="color:var(--text-bright);">CONTA ATIVA: <strong id="cloudUserEmail" style="color:var(--accent-cyan);">---</strong></span>
-        <button class="btn btn-primary" onclick="cloudSave(true)">ENVIAR SAVE P/ NUVEM</button>
-        <button class="btn" onclick="cloudLoad(true)">BAIXAR SAVE DA NUVEM</button>
+        <button class="btn btn-primary" onclick="cloudSave()">ENVIAR SAVE P/ NUVEM</button>
+        <button class="btn" onclick="cloudLoad()">BAIXAR SAVE DA NUVEM</button>
         <button class="btn" style="border-color:#7f1d1d; color:#f87171;" onclick="cloudSignOut()">SAIR DA CONTA</button>
       </div>
     </div>
@@ -978,6 +1134,7 @@
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           IMPORTAR SAVE (BASE64)
         </button>
+        <button class="btn" onclick="restoreBackup()">RESTAURAR BACKUP LOCAL</button>
         <button class="btn btn-primary" onclick="exportBestiaryPDF()">
           <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           EXPORTAR BESTIÁRIO (PDF)
@@ -991,11 +1148,21 @@
   </section>
 </div>
 
+<div id="modalOverlay" class="modal-overlay">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <strong id="modalTitle"></strong>
+    <div id="modalBody"></div>
+    <div id="modalActions" class="modal-actions"></div>
+  </div>
+</div>
+
 <script>
 (function() {
   "use strict";
 
-  const SAVE_KEY = "batisfera_abyssal_save_v2";
+  const SAVE_KEY = "batisfera_abyssal_save_v3";
+  const LEGACY_SAVE_KEY = "batisfera_abyssal_save_v2";
+  const CLOUD_META_KEY = "batisfera_cloud_meta";
 
   const ZONES = [
     { id: 0, name: "Zona Epipelágica", min: 0, max: 200, reqDepth: 0, mult: 1 },
@@ -1011,6 +1178,8 @@
   ];
 
   const ZONE_MILESTONES = [
+    { pct: 0.01, label: "1%", bonus: 0.03 },
+    { pct: 0.05, label: "5%", bonus: 0.07 },
     { pct: 0.10, label: "10%", bonus: 0.10 },
     { pct: 0.25, label: "25%", bonus: 0.25 },
     { pct: 0.50, label: "50%", bonus: 0.60 },
@@ -1272,37 +1441,37 @@
     }
   ];
 
-  let state = {
-    currency: 0,
-    totalEarnedRun: 0,
-    totalCatches: 0,
-    selectedZone: 0,
-    prestigeCount: 0,
-    prestigeData: 0,
-    upgrades: {
-      line: 0,
-      hull: 0,
-      winch: 0,
-      bait: 0,
-      sonar: 0
-    },
-    doctrines: {
-      tel_1: 0,
-      tel_2: 0,
-      ext_1: 0,
-      ext_2: 0,
-      stb_1: 0,
-      stb_2: 0
-    },
-    activeChallenge: null,
-    queuedChallenge: null,
-    completedChallenges: {},
-    achievements: {},
-    bestiary: {},
-    discoveryCounter: 0,
-    lastTick: Date.now(),
-    cycleProgress: 0
-  };
+  function newSaveId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function defaultState() {
+    return {
+      v: 3,
+      saveId: newSaveId(),
+      actions: 0,
+      currency: 0,
+      totalEarnedRun: 0,
+      totalCatches: 0,
+      selectedZone: 0,
+      prestigeCount: 0,
+      prestigeData: 0,
+      prestigeEarned: 0,
+      upgrades: { line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 },
+      doctrines: { tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 },
+      activeChallenge: null,
+      queuedChallenge: null,
+      completedChallenges: {},
+      achievements: {},
+      bestiary: {},
+      discoveryCounter: 0,
+      lastTick: Date.now(),
+      cycleProgress: 0
+    };
+  }
+
+  let state = defaultState();
+  let stats = null; // contadores incrementais do bestiário
 
   let logs = [];
 
@@ -1523,50 +1692,87 @@
 
   const ACHIEVEMENTS = buildAchievementsList();
 
+  function emptyStats() {
+    return {
+      discoveredCount: 0,
+      discoveredByZone: new Array(ZONES.length).fill(0),
+      rarityCounts: new Array(RARITIES.length).fill(0),
+      mutationCounts: new Array(MUTATIONS.length).fill(0),
+      maxWeight: 0,
+      maxLength: 0,
+      maxSingleSpeciesCount: 0
+    };
+  }
+
+  function addRarityToStats(mask) {
+    for (let r = 0; r < RARITIES.length; r++) {
+      if (mask & (1 << r)) stats.rarityCounts[r] += 1;
+    }
+  }
+
+  function addEntryToStats(e) {
+    stats.discoveredCount += 1;
+    stats.discoveredByZone[e.zoneId] += 1;
+    stats.mutationCounts[e.mutationId] += 1;
+    addRarityToStats(e.rarMask);
+    if (e.maxWeight > stats.maxWeight) stats.maxWeight = e.maxWeight;
+    if (e.maxLength > stats.maxLength) stats.maxLength = e.maxLength;
+    if (e.count > stats.maxSingleSpeciesCount) stats.maxSingleSpeciesCount = e.count;
+  }
+
+  function rebuildStats() {
+    stats = emptyStats();
+    for (const key in state.bestiary) addEntryToStats(state.bestiary[key]);
+  }
+
+  // Único ponto que grava uma captura no bestiário (online e offline).
+  function recordCatch(fish, iso) {
+    const bit = 1 << fish.rarity.id;
+    let entry = state.bestiary[fish.key];
+    const isNew = !entry;
+    if (isNew) {
+      state.discoveryCounter += 1;
+      entry = state.bestiary[fish.key] = {
+        count: 1,
+        discoveredOrder: state.discoveryCounter,
+        discoveredAt: iso,
+        lastCaughtAt: iso,
+        maxWeight: fish.weightKg,
+        maxLength: fish.lengthCm,
+        rarityId: fish.rarity.id,
+        rarMask: bit,
+        zoneId: fish.zoneId,
+        mutationId: fish.mutationId,
+        name: fish.name,
+        mutationName: fish.mutationName,
+        seed: fish.seed
+      };
+      addEntryToStats(entry);
+      return { entry, isNew };
+    }
+    entry.count += 1;
+    entry.lastCaughtAt = iso;
+    if (!entry.discoveredAt) entry.discoveredAt = iso;
+    if (fish.weightKg > entry.maxWeight) entry.maxWeight = fish.weightKg;
+    if (fish.lengthCm > entry.maxLength) entry.maxLength = fish.lengthCm;
+    if (!(entry.rarMask & bit)) {
+      entry.rarMask |= bit;
+      stats.rarityCounts[fish.rarity.id] += 1;
+      if (fish.rarity.id > entry.rarityId) entry.rarityId = fish.rarity.id;
+    }
+    if (entry.maxWeight > stats.maxWeight) stats.maxWeight = entry.maxWeight;
+    if (entry.maxLength > stats.maxLength) stats.maxLength = entry.maxLength;
+    if (entry.count > stats.maxSingleSpeciesCount) stats.maxSingleSpeciesCount = entry.count;
+    return { entry, isNew };
+  }
+
   function evaluateAchievements(silent = false) {
-    if (!state.achievements) state.achievements = {};
-
-    const entries = Object.values(state.bestiary);
-    const discoveredCount = entries.length;
-    const discoveredByZone = new Array(ZONES.length).fill(0);
-    const rarityCounts = new Array(RARITIES.length).fill(0);
-    const mutationCounts = new Array(MUTATIONS.length).fill(0);
-    let maxWeight = 0;
-    let maxLength = 0;
-    let maxSingleSpeciesCount = 0;
-
-    entries.forEach(item => {
-      if (typeof item.zoneId === "number" && discoveredByZone[item.zoneId] !== undefined) {
-        discoveredByZone[item.zoneId] += 1;
-      }
-      if (typeof item.rarityId === "number" && rarityCounts[item.rarityId] !== undefined) {
-        rarityCounts[item.rarityId] += 1;
-      }
-      const mId = typeof item.mutationId === "number"
-        ? item.mutationId
-        : MUTATIONS.findIndex(m => m.name === item.mutationName);
-      if (mId >= 0 && mutationCounts[mId] !== undefined) {
-        mutationCounts[mId] += 1;
-      }
-      if ((item.maxWeight || 0) > maxWeight) maxWeight = item.maxWeight;
-      if ((item.maxLength || 0) > maxLength) maxLength = item.maxLength;
-      if ((item.count || 0) > maxSingleSpeciesCount) maxSingleSpeciesCount = item.count;
-    });
-
-    const doctrineSum = Object.values(state.doctrines || {}).reduce((a, b) => a + (b || 0), 0);
-
-    const ctx = {
+    const doctrineSum = Object.values(state.doctrines).reduce((a, b) => a + (b || 0), 0);
+    const ctx = Object.assign({}, stats, {
       maxDepth: getMaxAllowedDepth(),
-      discoveredCount,
-      discoveredByZone,
-      rarityCounts,
-      mutationCounts,
-      maxWeight,
-      maxLength,
-      maxSingleSpeciesCount,
       doctrineSum,
       unlockedNonPlatina: 0
-    };
+    });
 
     let newlyUnlocked = [];
     const nowIso = new Date().toISOString();
@@ -1621,17 +1827,17 @@
               <span class="log-time">[${item.time}]</span>
               <span class="${item.rarity.css}" style="font-weight:600;">${item.name}</span>
             </div>
-            <div style="color:var(--accent-cyan); font-size:10px; white-space:nowrap;">[${item.tierLabel}]</div>
+            <div style="color:var(--accent-cyan); font-size:11px; white-space:nowrap;">[${item.tierLabel}]</div>
           </div>
         `;
       }
       return `
-        <div class="log-entry">
+        <div class="log-entry ${item.rarity.id >= 4 ? `log-rare ${item.rarity.css}` : ""}">
           <div>
             <span class="log-time">[${item.time}]</span>
             <span class="${item.rarity.css}">${item.name}</span>
             <span style="color:var(--text-bright); font-size:11px;">[x${formatNumber(item.count)}]</span>
-            ${item.isNew ? '<span style="color:var(--accent-teal); font-size:10px;">[NOVO]</span>' : ''}
+            ${item.isNew ? '<span style="color:var(--accent-teal); font-size:11px;">[NOVO]</span>' : ''}
             <span class="mono-note">(${item.depth}m)</span>
           </div>
           <div style="color:var(--text-bright); white-space:nowrap;">+${formatNumber(item.value)}</div>
@@ -1664,6 +1870,19 @@
     return Math.max(1.50, 18.0 * Math.pow(0.972, lvl) * stbMult);
   }
 
+  function isWinchMaxed() {
+    return getCycleDuration(state.upgrades.winch) <= 1.5;
+  }
+
+  function isZoneUnlocked(zone) {
+    if (state.activeChallenge === "ch_shallow") return zone.id === 0;
+    return getMaxAllowedDepth() >= zone.reqDepth;
+  }
+
+  function clampSelectedZone() {
+    while (state.selectedZone > 0 && !isZoneUnlocked(ZONES[state.selectedZone])) state.selectedZone -= 1;
+  }
+
   function getBaitMult(lvl) {
     return Math.pow(1.12, lvl);
   }
@@ -1680,6 +1899,7 @@
     return { dataBonus, rarityBonus };
   }
 
+  // O bônus passivo usa o total de Dados já conquistados: gastar em doutrinas não reduz o multiplicador.
   function getPrestigeMult(data) {
     return 1 + (data * 0.10);
   }
@@ -1692,16 +1912,6 @@
       if (ratio >= m.pct) bonus += m.bonus;
     });
     return 1 + bonus;
-  }
-
-  function getDiscoveredByZoneMap() {
-    const arr = new Array(ZONES.length).fill(0);
-    Object.values(state.bestiary).forEach(entry => {
-      if (typeof entry.zoneId === "number" && arr[entry.zoneId] !== undefined) {
-        arr[entry.zoneId] += 1;
-      }
-    });
-    return arr;
   }
 
   function getUpgradeCost(def, lvl) {
@@ -1753,7 +1963,7 @@
     return { pIdx, sIdx, sufIdx, mIdx, key: `${zoneId}-${pIdx}-${sIdx}-${sufIdx}-${mIdx}` };
   }
 
-  function generateFish(zoneId, rngFn = Math.random, discoveredByZoneCache = null) {
+  function generateFish(zoneId, rngFn = Math.random) {
     const zone = ZONES[zoneId];
     const { rarityBonus } = getChallengeBonuses();
     const docTel2 = (state.doctrines.tel_2 || 0) * 0.05;
@@ -1785,19 +1995,19 @@
     const mutation = MUTATIONS[mIdx];
 
     const fullName = `${baseSpecies} ${prefix} ${suffix}`;
-    const depth = Math.floor(zone.min + rngFn() * (zone.max - zone.min));
+    const floorDepth = Math.max(zone.min + 1, Math.min(zone.max, getMaxAllowedDepth()));
+    const depth = Math.floor(zone.min + rngFn() * (floorDepth - zone.min));
 
     const sizeFactor = 0.7 + rngFn() * 0.9 + (rarity.id * 0.22);
     const lengthCm = (12 + zoneId * 28) * sizeFactor * (mIdx === 2 ? 1.8 : 1.0);
     const weightKg = Math.pow(lengthCm / 15, 2.45) * (0.4 + zoneId * 0.35);
 
-    const discMap = discoveredByZoneCache || getDiscoveredByZoneMap();
-    const milestoneMult = getZoneMilestoneMultiplier(zoneId, discMap);
+    const milestoneMult = getZoneMilestoneMultiplier(zoneId, stats.discoveredByZone);
     const docExt1Mult = 1 + ((state.doctrines.ext_1 || 0) * 0.10);
     const docExt2Mult = mIdx > 0 ? (1 + ((state.doctrines.ext_2 || 0) * 0.08)) : 1;
 
     const baseVal = 1.8 * zone.mult * rarity.mult * mutation.mult * (0.85 + rngFn() * 0.3);
-    const finalValue = baseVal * getBaitMult(state.upgrades.bait) * getPrestigeMult(state.prestigeData) * milestoneMult * docExt1Mult * docExt2Mult;
+    const finalValue = baseVal * getBaitMult(state.upgrades.bait) * getPrestigeMult(state.prestigeEarned) * milestoneMult * docExt1Mult * docExt2Mult;
 
     return {
       key: speciesKey,
@@ -1815,83 +2025,284 @@
     };
   }
 
-  function buildFishSVG(fish, width = 220, height = 140) {
+  // Família corporal deduzida do nome da espécie (ordem importa).
+  const BODY_FAMILIES = [
+    ["entity", /^(Entidade|Eco-|Sombra-|Oráculo|Arquiteto|Espectro|Gênese|Vórtice|Monólito|Barômetro)/],
+    ["fish", /^(Peixe|Cavalo-Marinho|Dragão-Negro|Celacanto)/],
+    ["squid", /^Lula/],
+    ["octopus", /^Polvo/],
+    ["jelly", /(Medusa)/],
+    ["eel", /(Enguia|Serpente|Moreia)/],
+    ["trilobite", /^Trilobita/],
+    ["shell", /^(Amonite|Nautilo)/],
+    ["crust", /^(Caranguejo|Camarão|Isópode|Anfípode|Aranha|Escorpião|Artrópode)/],
+    ["star", /^(Estrela|Ofiúro|Crinoide|Lírio|Ouriço)/],
+    ["worm", /^(Vermes|Poliqueta|Nematóide|Sanguessuga|Pepino)/],
+    ["colony", /^(Sifonóforo|Anêmona|Esponja|Hidra)/],
+    ["shark", /^(Tubarão|Quimera|Leviatã|Dragão-de)/]
+  ];
+
+  function getBodyFamily(name) {
+    const species = String(name || "").split(" ")[0];
+    const hit = BODY_FAMILIES.find(([, re]) => re.test(species));
+    return hit ? hit[0] : "fish";
+  }
+
+  const f1 = n => n.toFixed(1);
+
+  // Cada desenhista usa um quadro fixo de 220x140, com o centro em (110, 70).
+  const BODY_PAINTERS = {
+    fish(r, k) {
+      const len = 56 + r() * 46, h = 16 + r() * 22;
+      const nose = 112 + len * 0.55, tail = 112 - len * 0.55;
+      const span = 12 + r() * 15, tl = 16 + r() * 14;
+      let o = "";
+      const spines = 2 + Math.floor(r() * 4) + Math.floor(k.rarity / 2);
+      for (let i = 0; i < spines; i++) {
+        const x = tail + len * (0.25 + (i / spines) * 0.5), sl = 7 + r() * 13;
+        o += k.line(x, 70 - h * 0.5, x - 5, 70 - h * 0.5 - sl);
+        if (r() > 0.45) o += k.line(x, 70 + h * 0.5, x - 5, 70 + h * 0.5 + sl * 0.8);
+      }
+      o += k.shape(`M${f1(tail)} 70 L${f1(tail - tl)} ${f1(70 - span)} L${f1(tail - tl * 0.6)} 70 L${f1(tail - tl)} ${f1(70 + span)} Z`);
+      o += k.shape(`M${f1(nose)} 70 Q112 ${f1(70 - h * (1 + r() * 0.5))} ${f1(tail)} 70 Q112 ${f1(70 + h * (1 + r() * 0.5))} ${f1(nose)} 70 Z`);
+      o += k.path(`M${f1(nose - len * 0.3)} ${f1(70 - h * 0.4)} Q${f1(nose - len * 0.4)} 70 ${f1(nose - len * 0.3)} ${f1(70 + h * 0.4)}`);
+      o += k.path(`M${f1(tail + len * 0.2)} 70 H${f1(nose - len * 0.45)}`, "2 2");
+      o += k.eye(nose - len * 0.18, 70 - h * 0.18, 2.4 + r() * 2.4);
+      if (k.zone >= 1 && r() > 0.4) {
+        const lx = nose + 8 + r() * 10, ly = 70 - h - r() * 10;
+        o += k.path(`M${f1(nose - 6)} ${f1(70 - h * 0.35)} Q${f1(nose)} ${f1(ly - 14)} ${f1(lx)} ${f1(ly)}`) + k.dot(lx, ly, 2.6);
+      }
+      return o;
+    },
+    shark(r, k) {
+      const len = 108 + r() * 30, h = 20 + r() * 14;
+      const nose = 112 + len * 0.5, tail = 112 - len * 0.5;
+      let o = k.shape(`M${f1(tail + 6)} 70 L${f1(tail - 20)} ${f1(70 - 30 - r() * 8)} Q${f1(tail - 6)} 70 ${f1(tail - 14)} ${f1(86 + r() * 6)} Z`);
+      o += k.shape(`M108 ${f1(70 - h * 0.7)} L${f1(92 - r() * 8)} ${f1(70 - h - 18 - r() * 8)} L90 ${f1(70 - h * 0.55)} Z`);
+      o += k.shape(`M126 ${f1(70 + h * 0.5)} L${f1(100 - r() * 8)} ${f1(70 + h + 16)} L112 ${f1(70 + h * 0.5)} Z`);
+      o += k.shape(`M${f1(nose)} 68 C${f1(nose - 26)} ${f1(70 - h * 1.3)} ${f1(tail + 40)} ${f1(70 - h * 0.8)} ${f1(tail)} 70 C${f1(tail + 40)} ${f1(70 + h * 0.8)} ${f1(nose - 26)} ${f1(70 + h * 1.2)} ${f1(nose)} 68 Z`);
+      for (let i = 0; i < 4; i++) o += k.line(nose - 38 - i * 6, 66, nose - 41 - i * 6, 80);
+      let teeth = `M${f1(nose - 2)} 73`;
+      for (let i = 1; i <= 7; i++) teeth += ` L${f1(nose - 2 - i * 4)} ${73 + (i % 2) * 5}`;
+      return o + k.path(teeth) + k.eye(nose - 18, 63, 2.6 + r() * 2);
+    },
+    eel(r, k) {
+      const amp = 9 + r() * 14, waves = 1.2 + r() * 1.3, thick = 6 + r() * 6;
+      const top = [], bottom = [];
+      for (let i = 0; i <= 28; i++) {
+        const t = i / 28, x = 42 + t * 138;
+        const y = 70 + Math.sin(t * Math.PI * waves * 2) * amp * (1 - t * 0.6);
+        const w = 1 + thick * Math.min(1, t * 1.6);
+        top.push(`${f1(x)} ${f1(y - w)}`);
+        bottom.unshift(`${f1(x)} ${f1(y + w)}`);
+      }
+      const headY = 70 + Math.sin(Math.PI * waves * 2) * amp * 0.4;
+      let o = k.shape(`M${top.join(" L")} Q196 ${f1(headY)} ${bottom.join(" L")} Z`);
+      o += k.path(`M183 ${f1(headY + 4)} L194 ${f1(headY + 2)}`);
+      return o + k.eye(178, headY - 4, 2.6 + r() * 1.5);
+    },
+    squid(r, k) {
+      const h = 15 + r() * 12, back = 46 + r() * 14;
+      let o = k.shape(`M${f1(back + 20)} ${f1(70 - h * 0.5)} L${f1(back)} ${f1(70 - h - 10)} L${f1(back + 6)} 70 L${f1(back)} ${f1(70 + h + 10)} L${f1(back + 20)} ${f1(70 + h * 0.5)} Z`);
+      o += k.shape(`M${f1(back)} 70 Q${f1(back + 30)} ${f1(70 - h)} 118 ${f1(70 - h * 0.7)} L118 ${f1(70 + h * 0.7)} Q${f1(back + 30)} ${f1(70 + h)} ${f1(back)} 70 Z`);
+      for (let i = 0; i < 8; i++) {
+        const y = 70 - h * 0.6 + i * h * 1.2 / 7, spread = (i - 3.5) * (4 + r() * 2);
+        const reach = 150 + r() * 30;
+        o += k.path(`M128 ${f1(y)} C148 ${f1(y + spread)} ${f1(reach - 16)} ${f1(y + spread * 0.3 - 8 + r() * 16)} ${f1(reach)} ${f1(y + spread * 1.6)}`);
+      }
+      return o + k.shape(`M116 ${f1(70 - h * 0.7)} Q138 70 116 ${f1(70 + h * 0.7)} Z`) + k.eye(122, 66, 4 + r() * 3);
+    },
+    octopus(r, k) {
+      const w = 24 + r() * 16, h = 26 + r() * 14;
+      let o = "";
+      for (let i = 0; i < 8; i++) {
+        const x = 110 - w * 0.8 + i * w * 1.6 / 7, out = (i - 3.5) * (8 + r() * 4);
+        o += k.path(`M${f1(x)} 76 C${f1(x + out * 0.4)} 96 ${f1(x + out * 1.6)} 92 ${f1(x + out)} ${f1(108 + r() * 14)} q${f1(out > 0 ? 8 : -8)} 4 ${f1(out > 0 ? 6 : -6)} -6`);
+      }
+      o += k.shape(`M${f1(110 - w)} 78 C${f1(110 - w - 8)} ${f1(70 - h * 1.5)} ${f1(110 + w + 8)} ${f1(70 - h * 1.5)} ${f1(110 + w)} 78 Q110 90 ${f1(110 - w)} 78 Z`);
+      return o + k.eye(110 - w * 0.42, 68, 3 + r() * 3) + k.eye(110 + w * 0.42, 68, 3 + r() * 3);
+    },
+    jelly(r, k) {
+      const w = 30 + r() * 22, h = 30 + r() * 16;
+      let o = "";
+      const n = 6 + Math.floor(r() * 5);
+      for (let i = 0; i < n; i++) {
+        const x = 110 - w * 0.85 + i * w * 1.7 / (n - 1), sway = -10 + r() * 20;
+        o += k.path(`M${f1(x)} 66 C${f1(x + sway)} 84 ${f1(x - sway)} 100 ${f1(x + sway * 0.6)} ${f1(105 + r() * 25)}`);
+      }
+      let rim = `M${f1(110 - w)} 66 C${f1(110 - w)} ${f1(66 - h * 1.5)} ${f1(110 + w)} ${f1(66 - h * 1.5)} ${f1(110 + w)} 66`;
+      for (let i = 1; i <= 6; i++) rim += ` Q${f1(110 + w - (i - 0.5) * w / 3)} 75 ${f1(110 + w - i * w / 3)} 66`;
+      o += k.shape(rim + " Z");
+      for (let i = -1; i <= 1; i++) o += k.circle(110 + i * w * 0.32, 52, 4 + r() * 4);
+      return o;
+    },
+    trilobite(r, k) {
+      const w = 48 + r() * 18, h = 24 + r() * 12;
+      let o = k.shape(`M${f1(110 - w)} 70 C${f1(110 - w)} ${f1(70 - h * 1.3)} ${f1(110 + w)} ${f1(70 - h * 1.5)} ${f1(110 + w)} 70 C${f1(110 + w)} ${f1(70 + h * 1.5)} ${f1(110 - w)} ${f1(70 + h * 1.3)} ${f1(110 - w)} 70 Z`);
+      const segs = 5 + Math.floor(r() * 4);
+      for (let i = 0; i < segs; i++) {
+        const x = 110 - w * 0.75 + i * w * 1.1 / segs, y = h * Math.sqrt(1 - Math.pow((x - 110) / w, 2));
+        o += k.path(`M${f1(x)} ${f1(70 - y)} Q${f1(x + 8)} 70 ${f1(x)} ${f1(70 + y)}`);
+        o += k.line(x, 70 - y, x - 10, 70 - y - 7) + k.line(x, 70 + y, x - 10, 70 + y + 7);
+      }
+      o += k.path(`M${f1(110 - w)} 62 H${f1(110 + w * 0.45)} M${f1(110 - w)} 78 H${f1(110 + w * 0.45)}`);
+      o += k.path(`M${f1(110 + w * 0.45)} ${f1(70 - h)} Q${f1(110 + w * 0.2)} 70 ${f1(110 + w * 0.45)} ${f1(70 + h)}`);
+      return o + k.eye(110 + w * 0.68, 70 - h * 0.45, 3) + k.eye(110 + w * 0.68, 70 + h * 0.45, 3);
+    },
+    shell(r, k) {
+      const R = 30 + r() * 12, cx = 96, turns = 2.3 + r() * 0.5;
+      let o = "";
+      for (let i = 0; i < 6; i++) {
+        const y = 66 + i * 5, len = 36 + r() * 30;
+        o += k.path(`M${f1(cx + R * 0.7)} ${f1(y)} q${f1(len * 0.5)} ${f1(-8 + r() * 16)} ${f1(len)} ${f1((i - 2.5) * 6)}`);
+      }
+      o += k.shape(`M${f1(cx - R)} 70 a${f1(R)} ${f1(R)} 0 1 1 ${f1(R * 2)} 0 a${f1(R)} ${f1(R)} 0 1 1 ${f1(-R * 2)} 0 Z`);
+      const pts = [];
+      for (let i = 0; i <= 70; i++) {
+        const t = i / 70, a = t * turns * Math.PI * 2, rad = R * (1 - t * 0.88);
+        pts.push(`${f1(cx + Math.cos(a) * rad)} ${f1(70 + Math.sin(a) * rad)}`);
+      }
+      o += k.path("M" + pts.join(" L"));
+      for (let i = 0; i < 11; i++) {
+        const a = i / 11 * Math.PI * 2;
+        o += k.line(cx + Math.cos(a) * R * 0.66, 70 + Math.sin(a) * R * 0.66, cx + Math.cos(a + 0.2) * R, 70 + Math.sin(a + 0.2) * R);
+      }
+      return o + k.eye(cx + R * 0.95, 80, 4);
+    },
+    crust(r, k) {
+      const w = 32 + r() * 18, h = 16 + r() * 10;
+      let o = "";
+      for (let i = 0; i < 4; i++) {
+        const x = 110 - w * 0.6 + i * w * 0.4, reach = 16 + r() * 14;
+        o += k.path(`M${f1(x)} ${f1(70 - h * 0.7)} l${f1(-6 + i * 3)} ${f1(-reach)} l${f1(-8 + i * 6)} -8`);
+        o += k.path(`M${f1(x)} ${f1(70 + h * 0.7)} l${f1(-6 + i * 3)} ${f1(reach)} l${f1(-8 + i * 6)} 8`);
+      }
+      [-1, 1].forEach(d => {
+        o += k.path(`M${f1(110 + w * 0.8)} ${f1(70 + d * h * 0.4)} L${f1(110 + w + 18)} ${f1(70 + d * (h + 6))}`);
+        o += k.shape(`M${f1(110 + w + 16)} ${f1(70 + d * (h + 6))} q16 ${d * -12} 26 ${d * -2} l-13 ${d * 3} l11 ${d * 6} q-16 ${d * 8} -24 ${d * -5} Z`);
+      });
+      o += k.shape(`M${f1(110 - w)} 70 Q${f1(110 - w * 0.7)} ${f1(70 - h * 1.4)} 110 ${f1(70 - h)} Q${f1(110 + w)} ${f1(70 - h)} ${f1(110 + w)} 70 Q${f1(110 + w)} ${f1(70 + h)} 110 ${f1(70 + h)} Q${f1(110 - w * 0.7)} ${f1(70 + h * 1.4)} ${f1(110 - w)} 70 Z`);
+      for (let i = 0; i < 4; i++) o += k.path(`M${f1(110 - w * 0.6 + i * w * 0.3)} ${f1(70 - h * 0.85)} q8 ${f1(h * 0.85)} 0 ${f1(h * 1.7)}`);
+      return o + k.eye(110 + w * 0.7, 70 - h * 0.35, 2.8) + k.eye(110 + w * 0.7, 70 + h * 0.35, 2.8);
+    },
+    star(r, k) {
+      const arms = 5 + Math.floor(r() * 4), outer = 40 + r() * 16, inner = 10 + r() * 8, rot = r() * 6;
+      let d = "";
+      for (let i = 0; i < arms * 2; i++) {
+        const a = rot + i * Math.PI / arms, rad = i % 2 ? inner : outer;
+        d += `${i ? "L" : "M"}${f1(110 + Math.cos(a) * rad)} ${f1(70 + Math.sin(a) * rad)} `;
+      }
+      let o = k.shape(d + "Z");
+      for (let i = 0; i < arms; i++) {
+        const a = rot + i * Math.PI * 2 / arms;
+        o += k.path(`M110 70 L${f1(110 + Math.cos(a) * outer * 0.85)} ${f1(70 + Math.sin(a) * outer * 0.85)}`, "1 3");
+      }
+      return o + k.circle(110, 70, inner * 0.6) + k.eye(110, 70, 2.5);
+    },
+    worm(r, k) {
+      const amp = 8 + r() * 14, phase = r() * 6, size = 6 + r() * 4;
+      let o = "";
+      for (let i = 0; i < 17; i++) {
+        const x = 52 + i * 7.4, y = 70 + Math.sin(i * 0.5 + phase) * amp;
+        o += k.line(x, y - size, x - 3, y - size - 6) + k.line(x, y + size, x - 3, y + size + 6);
+        o += k.circle(x, y, size * (0.6 + 0.4 * Math.sin(i / 16 * Math.PI)));
+      }
+      const hy = 70 + Math.sin(17 * 0.5 + phase) * amp;
+      o += k.circle(180, hy, size * 1.15);
+      for (let i = -2; i <= 2; i++) o += k.path(`M${f1(180 + size)} ${f1(hy + i * 2)} q8 ${i * 2} 13 ${i * 6}`);
+      return o + k.eye(181, hy - 2, 2);
+    },
+    colony(r, k) {
+      const sway = 10 + r() * 18;
+      let o = k.path(`M110 124 C${f1(110 - sway)} 96 ${f1(110 + sway)} 62 110 22`);
+      const n = 5 + Math.floor(r() * 4);
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, y = 118 - t * 90, x = 110 + Math.sin(t * Math.PI * 2) * -sway * 0.35;
+        const d = i % 2 ? 1 : -1, bx = x + d * (16 + r() * 20), by = y - 6 - r() * 10;
+        o += k.path(`M${f1(x)} ${f1(y)} Q${f1((x + bx) / 2)} ${f1(y - 12)} ${f1(bx)} ${f1(by)}`);
+        o += k.circle(bx, by, 4 + r() * 6);
+        for (let j = -1; j <= 1; j++) o += k.path(`M${f1(bx)} ${f1(by + 6)} q${f1(j * 6)} 7 ${f1(j * 4 + d * 3)} 16`);
+      }
+      return o + k.shape("M96 26 Q110 4 124 26 Q110 34 96 26 Z") + k.eye(110, 21, 3);
+    },
+    entity(r, k) {
+      let o = "";
+      const rays = 9 + Math.floor(r() * 8);
+      for (let i = 0; i < rays; i++) {
+        const a = i / rays * Math.PI * 2 + r() * 0.3, len = 38 + r() * 24;
+        o += k.path(`M110 70 Q${f1(110 + Math.cos(a + 0.5) * len * 0.7)} ${f1(70 + Math.sin(a + 0.5) * len * 0.7)} ${f1(110 + Math.cos(a) * len * 1.25)} ${f1(70 + Math.sin(a) * len * 0.9)}`);
+      }
+      const sides = 3 + Math.floor(r() * 5), R = 28 + r() * 10, rot = r() * 6;
+      let d = "";
+      for (let i = 0; i < sides; i++) {
+        const a = rot + i * Math.PI * 2 / sides;
+        d += `${i ? "L" : "M"}${f1(110 + Math.cos(a) * R)} ${f1(70 + Math.sin(a) * R)} `;
+      }
+      o += k.shape(d + "Z") + k.circle(110, 70, R * 1.35, "2 4") + k.circle(110, 70, R * 0.55);
+      o += k.eye(110, 70, 6);
+      for (let i = 0; i < 3; i++) o += k.eye(110 + Math.cos(rot + i * 2.1) * R * 0.75, 70 + Math.sin(rot + i * 2.1) * R * 0.75, 2.4);
+      return o;
+    }
+  };
+
+  const PRINT_COLORS = ["#334155", "#047857", "#0369a1", "#4338ca", "#7e22ce", "#be185d", "#b45309", "#b91c1c"];
+  let rarityColors = null;
+
+  function getRarityColor(rarityId) {
+    if (!rarityColors) {
+      const style = getComputedStyle(document.documentElement);
+      rarityColors = RARITIES.map(x => style.getPropertyValue(`--${x.css}`).trim() || "#38bdf8");
+    }
+    return rarityColors[rarityId] || rarityColors[0];
+  }
+
+  function buildFishSVG(fish, width = 220, height = 140, print = false) {
     const rand = mulberry32(fish.seed);
-    const strokeColor = fish.silhouette
-      ? "#2c4257"
-      : (getComputedStyle(document.documentElement).getPropertyValue(`--${fish.rarity.css}`).trim() || "#38bdf8");
+    const rarity = fish.rarity ? fish.rarity.id : (fish.rarityId || 0);
+    const ink = fish.silhouette ? "#4a6580" : print ? PRINT_COLORS[rarity] : getRarityColor(rarity);
+    const fill = print ? "#f1f5f9" : fish.silhouette ? "#070d13" : "#0a1620";
+    const hollow = print ? "#ffffff" : "#05080b";
+    const dashed = fish.silhouette ? ' stroke-dasharray="3 2"' : "";
+    const common = `stroke="${ink}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"`;
 
-    const cx = width * 0.52;
-    const cy = height * 0.5;
-    const bodyLen = (48 + rand() * 48) * (width / 220);
-    const bodyHeight = (16 + rand() * 28) * (height / 140);
-    const noseX = cx + bodyLen * 0.55;
-    const tailX = cx - bodyLen * 0.55;
+    const kit = {
+      zone: fish.zoneId || 0,
+      rarity,
+      shape: d => `<path d="${d}" fill="${fill}" ${common}${dashed}/>`,
+      path: (d, dash) => `<path d="${d}" fill="none" ${common}${dash ? ` stroke-dasharray="${dash}"` : dashed}/>`,
+      line: (x1, y1, x2, y2) => `<path d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}" fill="none" ${common}${dashed}/>`,
+      circle: (x, y, rad, dash) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="${fill}" fill-opacity="0.6" ${common}${dash ? ` stroke-dasharray="${dash}"` : dashed}/>`,
+      dot: (x, y, rad, color = ink) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="${color}"/>`,
+      eye: (x, y, rad) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rad)}" fill="${hollow}" ${common}/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(Math.max(0.9, rad * 0.35))}" fill="${ink}"/>`
+    };
 
-    const ctrlTopY = cy - bodyHeight * (0.8 + rand() * 0.6);
-    const ctrlBotY = cy + bodyHeight * (0.8 + rand() * 0.6);
-    const bodyPath = `M ${noseX.toFixed(1)} ${cy.toFixed(1)} 
-                      Q ${cx.toFixed(1)} ${ctrlTopY.toFixed(1)} ${tailX.toFixed(1)} ${cy.toFixed(1)} 
-                      Q ${cx.toFixed(1)} ${ctrlBotY.toFixed(1)} ${noseX.toFixed(1)} ${cy.toFixed(1)} Z`;
+    const family = getBodyFamily(fish.name);
+    let body = BODY_PAINTERS[family](rand, kit);
+    let extra = "";
+    let scale = 1;
+    const mutation = fish.silhouette ? 0 : (fish.mutationId || 0);
+    const glow = [];
 
-    const tailSpan = (12 + rand() * 18) * (height / 140);
-    const tailLen = (16 + rand() * 16) * (width / 220);
-    const tailPath = `M ${tailX.toFixed(1)} ${cy.toFixed(1)} 
-                      L ${(tailX - tailLen).toFixed(1)} ${(cy - tailSpan).toFixed(1)} 
-                      L ${(tailX - tailLen * 0.65).toFixed(1)} ${cy.toFixed(1)} 
-                      L ${(tailX - tailLen).toFixed(1)} ${(cy + tailSpan).toFixed(1)} Z`;
-
-    let spinesSvg = "";
-    const rarityLvl = fish.rarity ? fish.rarity.id : 1;
-    const spineCount = 2 + Math.floor(rand() * 5) + Math.floor(rarityLvl / 2);
-    for (let i = 0; i < spineCount; i++) {
-      const t = 0.25 + (i / spineCount) * 0.5;
-      const sx = tailX + (noseX - tailX) * t;
-      const syTop = cy - bodyHeight * 0.45;
-      const syBot = cy + bodyHeight * 0.45;
-      const sLen = 8 + rand() * 14;
-      spinesSvg += `<line x1="${sx.toFixed(1)}" y1="${syTop.toFixed(1)}" x2="${(sx - 5).toFixed(1)}" y2="${(syTop - sLen).toFixed(1)}" stroke="${strokeColor}" stroke-width="1.1"/>`;
-      if (rand() > 0.45) {
-        spinesSvg += `<line x1="${sx.toFixed(1)}" y1="${syBot.toFixed(1)}" x2="${(sx - 5).toFixed(1)}" y2="${(syBot + sLen * 0.8).toFixed(1)}" stroke="${strokeColor}" stroke-width="1.1"/>`;
+    if (mutation === 1) { // bioluminescente: fotóforos + halo
+      const light = print ? "#0891b2" : "#a5f3fc";
+      for (let i = 0; i < 9; i++) extra += kit.dot(66 + i * 11 + rand() * 6, 70 + Math.sin(i * 1.3) * (6 + rand() * 10), 1.4 + rand() * 1.4, light);
+      glow.push(`drop-shadow(0 0 3px ${light})`, `drop-shadow(0 0 9px ${light})`);
+    } else if (mutation === 2) { // gigantismo
+      scale = 1.2;
+      extra += `<circle cx="110" cy="70" r="56" fill="none" stroke="${ink}" stroke-opacity="0.25" stroke-dasharray="1 6"/>`;
+    } else if (mutation === 3) { // polimórfica: apêndices assimétricos
+      const alt = print ? "#9d174d" : "#f0abfc";
+      for (let i = 0; i < 4; i++) {
+        const x = 70 + rand() * 80, y = 58 + rand() * 24, dx = -30 + rand() * 60, dy = (rand() > 0.5 ? 1 : -1) * (24 + rand() * 20);
+        extra += `<path d="M${f1(x)} ${f1(y)} q${f1(dx)} ${f1(dy * 0.3)} ${f1(dx * 0.4)} ${f1(dy)}" fill="none" stroke="${alt}" stroke-width="1.3"/>`;
+        extra += kit.dot(x + dx * 0.4, y + dy, 2.6, alt);
       }
     }
+    if (!print && !fish.silhouette && rarity >= 4) glow.push(`drop-shadow(0 0 ${rarity}px ${ink})`);
 
-    let eyesSvg = "";
-    const eyeCount = rand() < 0.2 ? 0 : (rand() < 0.8 ? 1 : 2 + Math.floor(rand() * 2));
-    for (let e = 0; e < eyeCount; e++) {
-      const ex = noseX - bodyLen * (0.2 + e * 0.09);
-      const ey = cy - bodyHeight * (0.12 - e * 0.08);
-      const er = 2.2 + rand() * 2.5;
-      eyesSvg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${er.toFixed(1)}" stroke="${strokeColor}" stroke-width="1.2" fill="#05080b"/>`;
-      eyesSvg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="0.8" fill="${strokeColor}"/>`;
-    }
-
-    let lureSvg = "";
-    if (fish.zoneId >= 1 || rand() > 0.55) {
-      const lx1 = noseX - 4;
-      const ly1 = cy - bodyHeight * 0.2;
-      const lx2 = noseX + 12 + rand() * 10;
-      const ly2 = cy - bodyHeight * 0.6 - rand() * 10;
-      lureSvg = `<polyline points="${lx1.toFixed(1)},${ly1.toFixed(1)} ${(lx1 + 6).toFixed(1)},${(ly2 - 4).toFixed(1)} ${lx2.toFixed(1)},${ly2.toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="1"/>
-                 <circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="2" fill="${strokeColor}"/>`;
-    }
-
-    const ribX1 = cx - bodyLen * 0.15;
-    const ribX2 = cx + bodyLen * 0.15;
-    const internalLines = `<line x1="${ribX1.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${ribX2.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${strokeColor}" stroke-width="0.8" stroke-dasharray="2 2"/>`;
-
-    return `
-      <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-        <line x1="12" y1="${cy}" x2="${width - 12}" y2="${cy}" stroke="#141e28" stroke-width="1"/>
-        <line x1="${cx}" y1="10" x2="${cx}" y2="${height - 10}" stroke="#141e28" stroke-width="1"/>
-        ${spinesSvg}
-        <path d="${tailPath}" fill="#0a1219" stroke="${strokeColor}" stroke-width="1.3" ${fish.silhouette ? 'stroke-dasharray="3 2"' : ''}/>
-        <path d="${bodyPath}" fill="#080e14" stroke="${strokeColor}" stroke-width="1.5" ${fish.silhouette ? 'stroke-dasharray="3 2"' : ''}/>
-        ${internalLines}
-        ${lureSvg}
-        ${eyesSvg}
-      </svg>
-    `;
+    const style = glow.length && !print ? ` style="filter:${glow.join(" ")}"` : "";
+    const transform = scale === 1 ? "" : ` transform="translate(110 70) scale(${scale}) translate(-110 -70)"`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 220 140" data-family="${family}"><g${style}><g${transform}>${body}${extra}</g></g></svg>`;
   }
 
   function performCatch() {
@@ -1900,36 +2311,11 @@
     state.totalEarnedRun += fish.value;
     state.totalCatches += 1;
 
-    const isNew = !state.bestiary[fish.key];
-    const nowIso = new Date().toISOString();
-    if (isNew) {
-      state.discoveryCounter += 1;
-      state.bestiary[fish.key] = {
-        count: 1,
-        discoveredOrder: state.discoveryCounter,
-        discoveredAt: nowIso,
-        lastCaughtAt: nowIso,
-        maxWeight: fish.weightKg,
-        maxLength: fish.lengthCm,
-        rarityId: fish.rarity.id,
-        zoneId: fish.zoneId,
-        mutationId: fish.mutationId,
-        name: fish.name,
-        mutationName: fish.mutationName,
-        seed: fish.seed
-      };
-    } else {
-      const entry = state.bestiary[fish.key];
-      entry.count += 1;
-      entry.lastCaughtAt = nowIso;
-      if (!entry.discoveredAt) entry.discoveredAt = nowIso;
-      if (fish.weightKg > entry.maxWeight) entry.maxWeight = fish.weightKg;
-      if (fish.lengthCm > entry.maxLength) entry.maxLength = fish.lengthCm;
-    }
-
-    updateSpecimenDisplay(fish, isNew, state.bestiary[fish.key].count);
-    addLog(fish, isNew, state.bestiary[fish.key].count);
+    const { entry, isNew } = recordCatch(fish, new Date().toISOString());
+    updateSpecimenDisplay(fish, isNew, entry.count);
+    addLog(fish, isNew, entry.count);
     evaluateAchievements(false);
+    cloudDirty = true;
   }
 
   function updateSpecimenDisplay(fish, isNew, catchCount) {
@@ -1939,7 +2325,20 @@
 
     document.getElementById("specimenCodeTag").textContent = `TAXON: ${fish.key}`;
     document.getElementById("specimenZoneTag").textContent = `${fish.depth.toLocaleString("pt-BR")} m // ${fish.zoneName}`;
-    document.getElementById("specimenSvgContainer").innerHTML = buildFishSVG(fish, 240, 150);
+    const holder = document.getElementById("specimenSvgContainer");
+    holder.innerHTML = buildFishSVG(fish, "100%", "100%");
+    holder.classList.remove("emerge");
+    void holder.offsetWidth; // reinicia a animação
+    holder.classList.add("emerge");
+
+    const stage = document.getElementById("specimenStage");
+    stage.style.setProperty("--rarity", getRarityColor(fish.rarity.id));
+    stage.classList.toggle("rare", fish.rarity.id >= 3);
+    stage.classList.remove("legend");
+    if (fish.rarity.id >= 6) {
+      void stage.offsetWidth;
+      stage.classList.add("legend");
+    }
 
     const nameEl = document.getElementById("specimenName");
     nameEl.textContent = `${fish.name} [x${formatNumber(catchCount)}]`;
@@ -1967,57 +2366,35 @@
     renderLogFeed();
   }
 
+  const MAX_OFFLINE_SAMPLES = 300000;
+
+  // Coleta autônoma: usada ao reabrir o jogo e quando o computador volta de suspensão.
   function processOfflineProgress(elapsedSeconds) {
-    if (elapsedSeconds < 5) return;
+    if (!(elapsedSeconds >= 5)) return;
     const cycleDur = getCycleDuration(state.upgrades.winch);
     const totalCatches = Math.floor(elapsedSeconds / cycleDur);
     if (totalCatches <= 0) return;
 
-    const exactSamples = Math.min(totalCatches, 2500);
+    clampSelectedZone();
+    const samples = Math.min(totalCatches, MAX_OFFLINE_SAMPLES);
+    const before = stats.discoveredCount;
+    const iso = new Date().toISOString();
     let sampleGain = 0;
-    let newSpeciesCount = 0;
-    const discMap = getDiscoveredByZoneMap();
 
-    for (let i = 0; i < exactSamples; i++) {
-      const fish = generateFish(state.selectedZone, Math.random, discMap);
+    for (let i = 0; i < samples; i++) {
+      const fish = generateFish(state.selectedZone);
       sampleGain += fish.value;
-      const offlineNowIso = new Date().toISOString();
-      if (!state.bestiary[fish.key]) {
-        newSpeciesCount++;
-        state.discoveryCounter += 1;
-        discMap[fish.zoneId] += 1;
-        state.bestiary[fish.key] = {
-          count: 1,
-          discoveredOrder: state.discoveryCounter,
-          discoveredAt: offlineNowIso,
-          lastCaughtAt: offlineNowIso,
-          maxWeight: fish.weightKg,
-          maxLength: fish.lengthCm,
-          rarityId: fish.rarity.id,
-          zoneId: fish.zoneId,
-          mutationId: fish.mutationId,
-          name: fish.name,
-          mutationName: fish.mutationName,
-          seed: fish.seed
-        };
-      } else {
-        state.bestiary[fish.key].count += 1;
-        state.bestiary[fish.key].lastCaughtAt = offlineNowIso;
-        if (!state.bestiary[fish.key].discoveredAt) state.bestiary[fish.key].discoveredAt = offlineNowIso;
-      }
+      recordCatch(fish, iso);
     }
 
-    const scaleRatio = totalCatches / exactSamples;
-    const totalGain = sampleGain * scaleRatio;
-
+    const totalGain = sampleGain * (totalCatches / samples);
     state.currency += totalGain;
     state.totalEarnedRun += totalGain;
     state.totalCatches += totalCatches;
+    cloudDirty = true;
 
-    const banner = document.getElementById("offlineBanner");
-    const summary = document.getElementById("offlineSummary");
-    banner.style.display = "flex";
-    summary.textContent = `Tempo ausente: ${formatDuration(elapsedSeconds)} | Capturas autônomas: ${formatNumber(totalCatches)} | Créditos coletados: +${formatNumber(totalGain)} | Novas espécies catalogadas: ${newSpeciesCount}`;
+    document.getElementById("offlineBanner").style.display = "flex";
+    document.getElementById("offlineSummary").textContent = `Tempo ausente: ${formatDuration(elapsedSeconds)} | Capturas autônomas: ${formatNumber(totalCatches)} | Créditos coletados: +${formatNumber(totalGain)} | Novas espécies catalogadas: ${formatNumber(stats.discoveredCount - before)}`;
   }
 
   function dismissOffline() {
@@ -2047,8 +2424,20 @@
     return false;
   }
 
+  // Ações deliberadas do jogador: salvam na hora e contam para resolver conflitos de nuvem.
+  let actionSyncTimer = null;
+  function commitAction() {
+    state.actions += 1;
+    cloudDirty = true;
+    saveGame();
+    updateUI();
+    clearTimeout(actionSyncTimer);
+    actionSyncTimer = setTimeout(autoCloudSave, 3000);
+  }
+
   function buyUpgrade(id) {
     if (isUpgradeBlockedByChallenge(id)) return;
+    if (id === "winch" && isWinchMaxed()) return;
     const def = UPGRADE_DEFS.find(u => u.id === id);
     if (!def) return;
     const lvl = state.upgrades[id];
@@ -2056,35 +2445,50 @@
     if (state.currency >= cost) {
       state.currency -= cost;
       state.upgrades[id] += 1;
-      saveGame();
-      updateUI();
+      commitAction();
     }
   }
   window.buyUpgrade = buyUpgrade;
 
-  function buyDoctrine(nodeId) {
-    let foundNode = null;
+  function findDoctrine(nodeId) {
     for (const branch of DOCTRINE_BRANCHES) {
       const n = branch.nodes.find(x => x.id === nodeId);
-      if (n) { foundNode = n; break; }
+      if (n) return n;
     }
-    if (!foundNode) return;
+    return null;
+  }
+
+  function getDoctrineCost(node, lvl) {
+    return Math.floor(node.baseCost * Math.pow(node.costMult, lvl));
+  }
+
+  function getSpentData(doctrines) {
+    let total = 0;
+    DOCTRINE_BRANCHES.forEach(branch => branch.nodes.forEach(node => {
+      for (let i = 0; i < (doctrines[node.id] || 0); i++) total += getDoctrineCost(node, i);
+    }));
+    return total;
+  }
+
+  function buyDoctrine(nodeId) {
+    const node = findDoctrine(nodeId);
+    if (!node) return;
     const curLvl = state.doctrines[nodeId] || 0;
-    if (curLvl >= foundNode.maxLvl) return;
-    const cost = Math.floor(foundNode.baseCost * Math.pow(foundNode.costMult, curLvl));
+    if (curLvl >= node.maxLvl) return;
+    const cost = getDoctrineCost(node, curLvl);
     if (state.prestigeData >= cost) {
       state.prestigeData -= cost;
       state.doctrines[nodeId] = curLvl + 1;
-      saveGame();
-      updateUI();
+      commitAction();
     }
   }
   window.buyDoctrine = buyDoctrine;
 
   function selectZone(zoneId) {
     const zone = ZONES[zoneId];
-    if (getMaxAllowedDepth() >= zone.reqDepth) {
+    if (zone && isZoneUnlocked(zone)) {
       state.selectedZone = zoneId;
+      cloudDirty = true;
       saveGame();
       updateUI();
     }
@@ -2092,25 +2496,76 @@
   window.selectZone = selectZone;
 
   function toggleQueueChallenge(chId) {
-    if (state.queuedChallenge === chId) {
-      state.queuedChallenge = null;
-    } else {
-      state.queuedChallenge = chId;
-    }
-    updateUI();
+    state.queuedChallenge = state.queuedChallenge === chId ? null : chId;
+    commitAction();
   }
   window.toggleQueueChallenge = toggleQueueChallenge;
 
-  function abortChallenge() {
+  // ---------- diálogo próprio (confirmações e conflitos) ----------
+  let modalQueue = Promise.resolve();
+  function askModal(title, lines, buttons) {
+    const run = () => new Promise(resolve => {
+      const overlay = document.getElementById("modalOverlay");
+      document.getElementById("modalTitle").textContent = title;
+      const body = document.getElementById("modalBody");
+      body.textContent = "";
+      lines.forEach(line => {
+        const p = document.createElement("p");
+        p.textContent = line;
+        body.appendChild(p);
+      });
+      const actions = document.getElementById("modalActions");
+      actions.textContent = "";
+      const close = value => {
+        overlay.classList.remove("open");
+        document.removeEventListener("keydown", onKey);
+        resolve(value);
+      };
+      const onKey = e => { if (e.key === "Escape" && !suspended) close(null); };
+      buttons.forEach(b => {
+        const el = document.createElement("button");
+        el.className = `btn ${b.css || ""}`;
+        el.textContent = b.label;
+        el.onclick = () => close(b.value);
+        actions.appendChild(el);
+      });
+      document.addEventListener("keydown", onKey);
+      overlay.classList.add("open");
+      actions.firstChild.focus();
+    });
+    const result = modalQueue.then(run);
+    modalQueue = result;
+    return result;
+  }
+
+  function confirmModal(title, lines, okLabel) {
+    return askModal(title, lines, [
+      { label: "CANCELAR", value: false },
+      { label: okLabel, value: true, css: "btn-amber" }
+    ]);
+  }
+
+  async function abortChallenge() {
+    if (!state.activeChallenge) return;
+    const ok = await confirmModal("Abortar protocolo?",
+      ["O progresso do desafio atual será descartado. A expedição continua sem restrições."], "ABORTAR");
+    if (!ok || !state.activeChallenge) return;
     state.activeChallenge = null;
-    saveGame();
-    updateUI();
+    commitAction();
   }
   window.abortChallenge = abortChallenge;
 
-  function triggerPrestige() {
+  async function triggerPrestige() {
+    if (calculatePendingPrestige() <= 0) return;
+    const goalPending = state.activeChallenge &&
+      state.totalEarnedRun < CHALLENGES.find(c => c.id === state.activeChallenge).goal;
+    const ok = await confirmModal("Encerrar a expedição?", [
+      `Você receberá +${formatNumber(calculatePendingPrestige())} Dados Abissais.`,
+      "Créditos e melhorias de engenharia serão reiniciados.",
+      goalPending ? "ATENÇÃO: a meta do desafio ativo NÃO foi atingida e ele não será concluído." : ""
+    ].filter(Boolean), "RETORNAR À SUPERFÍCIE");
     const pending = calculatePendingPrestige();
-    if (pending <= 0) return;
+    if (!ok || pending <= 0) return;
 
     if (state.activeChallenge) {
       const chObj = CHALLENGES.find(c => c.id === state.activeChallenge);
@@ -2120,6 +2575,7 @@
     }
 
     state.prestigeData += pending;
+    state.prestigeEarned += pending;
     state.prestigeCount += 1;
     state.currency = 0;
     state.totalEarnedRun = 0;
@@ -2130,74 +2586,106 @@
     state.activeChallenge = state.queuedChallenge || null;
     state.queuedChallenge = null;
 
-    saveGame();
-    updateUI();
+    commitAction();
     switchTab("sonar");
   }
   window.triggerPrestige = triggerPrestige;
 
+  const htmlCache = new Map();
+  function setHTML(el, html) {
+    if (htmlCache.get(el) !== html) {
+      el.innerHTML = html;
+      htmlCache.set(el, html);
+    }
+  }
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el.textContent !== String(text)) el.textContent = text;
+  }
+
+  const WATER_COLORS = ["#12415e", "#0f334d", "#0c283f", "#0a1f33", "#09182a", "#1a1420", "#231419", "#2b1710", "#1b1230", "#0d0a1c"];
+
+  function buildDepthGauge() {
+    const gauge = document.getElementById("zoneGrid");
+    gauge.innerHTML = ZONES.map(z => `
+      <button type="button" class="depth-row" data-zone="${z.id}" style="--water:${WATER_COLORS[z.id]}" onclick="selectZone(${z.id})">
+        <strong>${z.name}</strong>
+        <span>${z.min.toLocaleString("pt-BR")}–${z.max.toLocaleString("pt-BR")} m</span>
+        <span class="depth-state"></span>
+      </button>`).join("");
+  }
+
+  function updateDepthGauge() {
+    const rows = document.querySelectorAll("#zoneGrid .depth-row");
+    rows.forEach(row => {
+      const z = ZONES[Number(row.dataset.zone)];
+      const unlocked = isZoneUnlocked(z);
+      const ratio = stats.discoveredByZone[z.id] / COMBINATIONS_PER_ZONE;
+      row.classList.toggle("locked", !unlocked);
+      row.classList.toggle("selected", state.selectedZone === z.id);
+      row.setAttribute("aria-disabled", String(!unlocked));
+      row.setAttribute("aria-pressed", String(state.selectedZone === z.id));
+      row.style.setProperty("--fill", `${Math.min(100, ratio * 100).toFixed(2)}%`);
+      const label = unlocked ? `${(ratio * 100).toFixed(2)}%` : "bloqueada";
+      const stateEl = row.querySelector(".depth-state");
+      if (stateEl.textContent !== label) stateEl.textContent = label;
+    });
+
+    const gauge = document.getElementById("zoneGrid");
+    if (gauge.dataset.shown !== String(state.selectedZone) && gauge.offsetParent) {
+      gauge.dataset.shown = state.selectedZone;
+      const row = rows[state.selectedZone];
+      gauge.scrollLeft = row.offsetLeft - (gauge.clientWidth - row.offsetWidth) / 2;
+    }
+
+    const zone = ZONES[state.selectedZone];
+    const found = stats.discoveredByZone[zone.id];
+    const ratio = found / COMBINATIONS_PER_ZONE;
+    const next = ZONE_MILESTONES.find(m => ratio < m.pct);
+    const pills = ZONE_MILESTONES.map(m => `<span class="m-pill ${ratio >= m.pct ? "unlocked" : ""}" title="+${Math.round(m.bonus * 100)}% Biomassa">${m.label}</span>`).join("");
+    setHTML(document.getElementById("zoneDetail"), `
+      <div>Catalogados: ${found.toLocaleString("pt-BR")} / ${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")}</div>
+      <div>Biomassa <b>x${formatNumber(zone.mult)}</b> · Marcos <b>x${getZoneMilestoneMultiplier(zone.id, stats.discoveredByZone).toFixed(2)}</b></div>
+      <div class="milestone-pills">${pills}</div>
+      <div>${next ? `Faltam ${(Math.ceil(COMBINATIONS_PER_ZONE * next.pct) - found).toLocaleString("pt-BR")} espécies para o marco ${next.label} (+${Math.round(next.bonus * 100)}%).` : "Zona completa."}</div>
+    `);
+  }
+
   function updateUI() {
+    if (!stats) rebuildStats();
     const maxDepth = getMaxAllowedDepth();
+    clampSelectedZone();
     const currentZone = ZONES[state.selectedZone];
 
-    document.getElementById("hudCurrency").textContent = formatNumber(state.currency);
-    document.getElementById("hudDepth").textContent = `${currentZone.min.toLocaleString("pt-BR")} - ${Math.min(currentZone.max, maxDepth).toLocaleString("pt-BR")} m`;
-    document.getElementById("hudPrestige").textContent = `${formatNumber(state.prestigeData)} (x${getPrestigeMult(state.prestigeData).toFixed(2)})`;
-    document.getElementById("maxDepthInfo").textContent = `LIMITE OPERACIONAL: ${maxDepth.toLocaleString("pt-BR")} m`;
-    document.getElementById("totalCatchesLabel").textContent = `CAPTURAS: ${formatNumber(state.totalCatches)}`;
-    document.getElementById("upgCurrencyDisplay").textContent = formatNumber(state.currency);
-    document.getElementById("docDataDisplay").textContent = formatNumber(state.prestigeData);
+    setText("hudCurrency", formatNumber(state.currency));
+    setText("hudDepth", `${currentZone.min.toLocaleString("pt-BR")} - ${Math.min(currentZone.max, maxDepth).toLocaleString("pt-BR")} m`);
+    setText("hudPrestige", `${formatNumber(state.prestigeData)} (x${getPrestigeMult(state.prestigeEarned).toFixed(2)})`);
+    setText("maxDepthInfo", `LIMITE: ${maxDepth.toLocaleString("pt-BR")} m`);
+    setText("totalCatchesLabel", `CAPTURAS: ${formatNumber(state.totalCatches)}`);
+    setText("upgCurrencyDisplay", formatNumber(state.currency));
+    setText("docDataDisplay", formatNumber(state.prestigeData));
+
+    const stage = document.getElementById("specimenStage");
+    stage.style.setProperty("--water-top", WATER_COLORS[currentZone.id]);
 
     const chBanner = document.getElementById("activeChallengeBanner");
-    if (state.activeChallenge) {
-      const chObj = CHALLENGES.find(c => c.id === state.activeChallenge);
-      if (chObj) {
-        chBanner.style.display = "flex";
-        document.getElementById("activeChallengeTitle").textContent = `DESAFIO ATIVO: ${chObj.name}`;
-        document.getElementById("activeChallengeDesc").textContent = `${chObj.rule} | Meta de Biomassa: ${formatNumber(state.totalEarnedRun)} / ${formatNumber(chObj.goal)}`;
-      }
+    const activeChallenge = CHALLENGES.find(c => c.id === state.activeChallenge);
+    if (activeChallenge) {
+      chBanner.style.display = "flex";
+      setText("activeChallengeTitle", `DESAFIO ATIVO: ${activeChallenge.name}`);
+      setText("activeChallengeDesc", `${activeChallenge.rule} | Meta de Biomassa: ${formatNumber(state.totalEarnedRun)} / ${formatNumber(activeChallenge.goal)}`);
     } else {
       chBanner.style.display = "none";
     }
 
-    const discoveredByZone = getDiscoveredByZoneMap();
-    const zoneGrid = document.getElementById("zoneGrid");
-    zoneGrid.innerHTML = ZONES.map(z => {
-      const unlocked = maxDepth >= z.reqDepth;
-      const selected = state.selectedZone === z.id;
-      const foundInZone = discoveredByZone[z.id];
-      const ratio = foundInZone / COMBINATIONS_PER_ZONE;
-      const zonePct = (ratio * 100).toFixed(2);
-      const milestoneMult = getZoneMilestoneMultiplier(z.id, discoveredByZone);
+    updateDepthGauge();
 
-      const pillsHtml = ZONE_MILESTONES.map(m => {
-        const hit = ratio >= m.pct;
-        return `<span class="m-pill ${hit ? 'unlocked' : ''}">${m.label}</span>`;
-      }).join("");
-
-      return `
-        <div class="zone-card ${selected ? 'selected' : ''} ${unlocked ? '' : 'locked'}" onclick="selectZone(${z.id})">
-          <div style="display:flex; justify-content:space-between; font-size:11px;">
-            <strong style="color:${selected ? 'var(--accent-cyan)' : 'var(--text-bright)'};">${z.name}</strong>
-          </div>
-          <div class="mono-note">${z.min.toLocaleString("pt-BR")}m – ${z.max.toLocaleString("pt-BR")}m</div>
-          <div class="mono-note" style="color:var(--text-main);">
-            Catalogados: ${foundInZone.toLocaleString("pt-BR")} / ${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")} (${zonePct}%)
-          </div>
-          <div class="milestone-pills">${pillsHtml}</div>
-          <div class="mono-note" style="color:${unlocked ? 'var(--accent-teal)' : 'var(--text-muted)'};">
-            ${unlocked ? `Biomassa: x${formatNumber(z.mult)} (Marco: x${milestoneMult.toFixed(2)})` : `Requer ${z.reqDepth.toLocaleString("pt-BR")}m`}
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    const upgContainer = document.getElementById("upgradesContainer");
-    upgContainer.innerHTML = UPGRADE_DEFS.map(def => {
+    setHTML(document.getElementById("upgradesContainer"), UPGRADE_DEFS.map(def => {
       const lvl = state.upgrades[def.id];
       const cost = getUpgradeCost(def, lvl);
       const blocked = isUpgradeBlockedByChallenge(def.id);
-      const canBuy = !blocked && state.currency >= cost;
+      const maxed = def.id === "winch" && isWinchMaxed();
+      const canBuy = !blocked && !maxed && state.currency >= cost;
       return `
         <div class="upgrade-item">
           <div class="upgrade-desc">
@@ -2205,18 +2693,17 @@
             <div class="upgrade-sub">${def.desc(lvl)}</div>
           </div>
           <button class="btn" ${canBuy ? '' : 'disabled'} onclick="buyUpgrade('${def.id}')">
-            ${blocked ? "BLOQUEADO PELO DESAFIO" : `APRIMORAR // ${formatNumber(cost)}`}
+            ${blocked ? "BLOQUEADO PELO DESAFIO" : maxed ? "VELOCIDADE MÁXIMA" : `APRIMORAR // ${formatNumber(cost)}`}
           </button>
         </div>
       `;
-    }).join("");
+    }).join(""));
 
-    const docContainer = document.getElementById("doctrinesContainer");
-    docContainer.innerHTML = DOCTRINE_BRANCHES.map(branch => {
+    setHTML(document.getElementById("doctrinesContainer"), DOCTRINE_BRANCHES.map(branch => {
       const nodesHtml = branch.nodes.map(node => {
         const curLvl = state.doctrines[node.id] || 0;
         const isMax = curLvl >= node.maxLvl;
-        const cost = Math.floor(node.baseCost * Math.pow(node.costMult, curLvl));
+        const cost = getDoctrineCost(node, curLvl);
         const canBuy = !isMax && state.prestigeData >= cost;
         return `
           <div class="doctrine-node ${isMax ? 'maxed' : ''}">
@@ -2241,9 +2728,9 @@
           ${nodesHtml}
         </div>
       `;
-    }).join("");
+    }).join(""));
 
-    const discoveredCount = Object.keys(state.bestiary).length;
+    const discoveredCount = stats.discoveredCount;
     const pct = ((discoveredCount / TOTAL_COMBINATIONS) * 100).toFixed(4);
     document.getElementById("navCatalogPct").textContent = `${pct}%`;
     document.getElementById("catalogStatsLabel").textContent = `${discoveredCount.toLocaleString("pt-BR")} / ${TOTAL_COMBINATIONS.toLocaleString("pt-BR")} ESPÉCIES CATALOGADAS (${pct}%)`;
@@ -2252,13 +2739,13 @@
     const { dataBonus, rarityBonus } = getChallengeBonuses();
     document.getElementById("prestigeCountLabel").textContent = state.prestigeCount;
     document.getElementById("currentPrestigeData").textContent = formatNumber(state.prestigeData);
-    document.getElementById("currentPrestigeMult").textContent = `Multiplicador Global Atual: x${getPrestigeMult(state.prestigeData).toFixed(2)}`;
+    document.getElementById("currentPrestigeMult").textContent = `Multiplicador Global Atual: x${getPrestigeMult(state.prestigeEarned).toFixed(2)} (${formatNumber(state.prestigeEarned)} Dados conquistados)`;
     document.getElementById("pendingPrestigeData").textContent = `+${formatNumber(pending)}`;
-    document.getElementById("pendingPrestigeMult").textContent = `Novo Multiplicador Global: x${getPrestigeMult(state.prestigeData + pending).toFixed(2)}`;
+    document.getElementById("pendingPrestigeMult").textContent = `Novo Multiplicador Global: x${getPrestigeMult(state.prestigeEarned + pending).toFixed(2)}`;
     document.getElementById("challengeBonusSummary").textContent = `BÔNUS DE DESAFIOS: +${(dataBonus * 100).toFixed(0)}% DADOS | +${(rarityBonus * 100).toFixed(0)}% RARIDADE`;
 
     const chGrid = document.getElementById("challengesGrid");
-    chGrid.innerHTML = CHALLENGES.map(ch => {
+    setHTML(chGrid, CHALLENGES.map(ch => {
       const done = !!state.completedChallenges[ch.id];
       const queued = state.queuedChallenge === ch.id;
       return `
@@ -2266,7 +2753,7 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="color:${done ? 'var(--accent-teal)' : 'var(--text-bright)'};">${ch.name}</strong>
-              <span style="font-size:10px; color:${done ? 'var(--accent-teal)' : 'var(--text-muted)'};">${done ? "[CONCLUÍDO]" : `META: ${formatNumber(ch.goal)}`}</span>
+              <span style="font-size:11px; color:${done ? 'var(--accent-teal)' : 'var(--text-muted)'};">${done ? "[CONCLUÍDO]" : `META: ${formatNumber(ch.goal)}`}</span>
             </div>
             <div class="mono-note" style="margin-top:4px; color:var(--text-main);">${ch.rule}</div>
             <div class="mono-note" style="margin-top:4px; color:var(--accent-cyan);">Recompensa: ${ch.rewardText}</div>
@@ -2276,7 +2763,7 @@
           </button>
         </div>
       `;
-    }).join("");
+    }).join(""));
 
     const btnPrestige = document.getElementById("btnPrestige");
     const btnLabel = document.getElementById("btnPrestigeLabel");
@@ -2292,7 +2779,7 @@
 
     evaluateAchievements(false);
     const totalAch = ACHIEVEMENTS.length;
-    const unlockedAch = Object.keys(state.achievements || {}).length;
+    const unlockedAch = Object.keys(state.achievements).length;
     const navAchEl = document.getElementById("navAchCount");
     if (navAchEl) navAchEl.textContent = `${unlockedAch}/${totalAch}`;
   }
@@ -2355,7 +2842,7 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
               <span class="tier-badge tier-${ach.tier}">${tierNames[ach.tier]}</span>
-              <span style="font-size:10px; color:${isUnlocked ? 'var(--accent-teal)' : 'var(--text-muted)'};">
+              <span style="font-size:11px; color:${isUnlocked ? 'var(--accent-teal)' : 'var(--text-muted)'};">
                 ${isUnlocked ? "DESBLOQUEADA" : "BLOQUEADA"}
               </span>
             </div>
@@ -2366,7 +2853,7 @@
               ${ach.desc}
             </div>
           </div>
-          <div class="mono-note" style="border-top:1px solid var(--border-dim); padding-top:4px; margin-top:4px; font-size:10px;">
+          <div class="mono-note" style="border-top:1px solid var(--border-dim); padding-top:4px; margin-top:4px; font-size:11px;">
             ${isUnlocked ? `Obtida em: ${formatDateTimeBR(unlockedAt)}` : "Requisito pendente"}
           </div>
         </div>
@@ -2385,6 +2872,8 @@
 
     const grid = document.getElementById("bestiaryGrid");
     const infoNote = document.getElementById("bestiaryInfoNote");
+    // raridade é sorteada a cada captura: não existe para espécies não catalogadas
+    document.getElementById("filterRarity").disabled = discFilter === "undiscovered";
 
     if (discFilter === "undiscovered") {
       const targetZones = zFilter === "all" ? [state.selectedZone] : [Number(zFilter)];
@@ -2428,15 +2917,15 @@
       }
 
       grid.innerHTML = missingSamples.map(item => {
-        const mockFish = { seed: item.seed, zoneId: item.zoneId, silhouette: true };
+        const mockFish = { seed: item.seed, zoneId: item.zoneId, name: item.name, silhouette: true };
         return `
           <div class="bestiary-card undiscovered">
-            <div style="display:flex; justify-content:space-between; font-size:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px;">
               <span style="color:var(--text-muted);">NÃO CATALOGADO</span>
               <span class="mono-note">[x0]</span>
             </div>
-            <div style="background:var(--bg-void); border:1px solid var(--border-dim); display:flex; justify-content:center;">
-              ${buildFishSVG(mockFish, 180, 90)}
+            <div class="bestiary-art">
+              ${buildFishSVG(mockFish, 180, 115)}
             </div>
             <div style="font-weight:600; color:var(--text-muted); font-size:12px;">${item.name} [x0]</div>
             <div class="mono-note">${item.mutationName}</div>
@@ -2476,16 +2965,16 @@
     grid.innerHTML = entries.slice(0, 120).map(([key, item]) => {
       const rarity = RARITIES[item.rarityId];
       const zone = ZONES[item.zoneId];
-      const mockFish = { seed: item.seed, rarity: rarity, zoneId: item.zoneId };
+      const mockFish = { seed: item.seed, rarity: rarity, zoneId: item.zoneId, name: item.name, mutationId: item.mutationId };
       const orderTag = item.discoveredOrder ? `#${item.discoveredOrder}` : "";
       return `
-        <div class="bestiary-card">
-          <div style="display:flex; justify-content:space-between; font-size:10px;">
+        <div class="bestiary-card" data-rarity="${item.rarityId}" style="--card-rarity:var(--${rarity.css})">
+          <div style="display:flex; justify-content:space-between; font-size:11px;">
             <span class="${rarity.css}">${rarity.name.toUpperCase()}</span>
             <span class="mono-note">${orderTag}</span>
           </div>
-          <div style="background:var(--bg-void); border:1px solid var(--border-dim); display:flex; justify-content:center;">
-            ${buildFishSVG(mockFish, 180, 90)}
+          <div class="bestiary-art">
+            ${buildFishSVG(mockFish, 180, 115)}
           </div>
           <div style="font-weight:600; color:var(--text-bright); font-size:12px;">${item.name} <span style="color:var(--accent-cyan);">[x${formatNumber(item.count)}]</span></div>
           <div class="mono-note">${item.mutationName}</div>
@@ -2513,32 +3002,215 @@
 
   const SUPABASE_URL = "https://ofclxmwrgdelvsenkldq.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_sf_ywAsTcxWq4MD97zBxXA_8Xo8wMe2";
+  const SUPABASE_TABLE = "batisfera_saves";
   let sbClient = null;
   let currentCloudUser = null;
+  let cloudReady = false;    // só envia depois de comparar com a nuvem
+  let cloudDirty = false;
+  let cloudChain = Promise.resolve();
 
-  function initSupabase() {
-    if (!window.supabase || !SUPABASE_URL.startsWith("http")) {
-      setCloudStatus("AGUARDANDO CONFIGURAÇÃO DE CHAVES", "var(--accent-amber)");
-      return;
+  // ---------- serialização compacta ----------
+  // A espécie inteira (nome, zona, mutação, desenho) é derivada da chave; só os recordes são gravados.
+  const KEY_RE = /^(\d+)-(\d+)-(\d+)-(\d+)-(\d+)$/;
+  const toSec = iso => { const t = Date.parse(iso); return t > 0 ? Math.floor(t / 1000) : 0; };
+  const fromSec = sec => (sec > 0 && sec < 4e10) ? new Date(sec * 1000).toISOString() : null;
+  const num = (v, fallback = 0) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : fallback; };
+  const int = (v, fallback = 0) => Math.floor(num(v, fallback));
+
+  function serializeState(st = state) {
+    const bestiary = {};
+    for (const key in st.bestiary) {
+      const e = st.bestiary[key];
+      bestiary[key] = [e.count, e.discoveredOrder, toSec(e.discoveredAt), toSec(e.lastCaughtAt),
+        Math.round(e.maxWeight * 1000) / 1000, Math.round(e.maxLength * 100) / 100, e.rarMask];
     }
-    try {
-      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      sbClient.auth.getSession().then(({ data }) => {
-        if (data && data.session && data.session.user) {
-          onCloudUserReady(data.session.user);
-        }
-      });
-      sbClient.auth.onAuthStateChange((_event, session) => {
-        if (session && session.user) {
-          onCloudUserReady(session.user);
-        } else {
-          currentCloudUser = null;
-          updateCloudUI();
-        }
-      });
-    } catch (e) {
-      setCloudStatus("ERRO AO INICIALIZAR CLIENTE", "var(--accent-red)");
+    return Object.assign({}, st, { v: 3, bestiary });
+  }
+
+  function decodeEntry(key, raw) {
+    const m = KEY_RE.exec(key);
+    if (!m || !raw) return null;
+    const [zoneId, pIdx, sIdx, sufIdx, mIdx] = m.slice(1).map(Number);
+    if (!ZONES[zoneId] || !PREFIXES[pIdx] || !SPECIES_BY_ZONE[zoneId][sIdx] || !SUFFIXES[sufIdx] || !MUTATIONS[mIdx]) return null;
+
+    let count, order, disc, last, weight, length, mask;
+    if (Array.isArray(raw)) {
+      [count, order, disc, last, weight, length, mask] = raw;
+      disc = fromSec(disc); last = fromSec(last);
+    } else { // formato antigo (v2)
+      count = raw.count; order = raw.discoveredOrder;
+      weight = raw.maxWeight; length = raw.maxLength;
+      disc = fromSec(toSec(raw.discoveredAt)); last = fromSec(toSec(raw.lastCaughtAt));
+      mask = raw.rarMask || (1 << Math.min(RARITIES.length - 1, int(raw.rarityId)));
     }
+    mask = (int(mask, 1) & ((1 << RARITIES.length) - 1)) || 1;
+
+    return {
+      count: Math.max(1, int(count, 1)),
+      discoveredOrder: int(order),
+      discoveredAt: disc,
+      lastCaughtAt: last || disc,
+      maxWeight: num(weight),
+      maxLength: num(length),
+      rarityId: 31 - Math.clz32(mask),
+      rarMask: mask,
+      zoneId,
+      mutationId: mIdx,
+      name: `${SPECIES_BY_ZONE[zoneId][sIdx]} ${PREFIXES[pIdx]} ${SUFFIXES[sufIdx]}`,
+      mutationName: MUTATIONS[mIdx].name,
+      seed: hashString(key)
+    };
+  }
+
+  // Todo save externo (disco, nuvem, Base64) passa por aqui: nada de texto livre chega à tela.
+  function sanitizeState(raw) {
+    if (!raw || typeof raw !== "object" || typeof raw.currency !== "number" && raw.currency !== null) {
+      throw new Error("save inválido");
+    }
+    const st = defaultState();
+    if (typeof raw.saveId === "string" && /^[a-z0-9]{6,40}$/.test(raw.saveId)) st.saveId = raw.saveId;
+    ["currency", "totalEarnedRun", "cycleProgress"].forEach(k => { st[k] = num(raw[k]); });
+    ["actions", "totalCatches", "prestigeCount", "prestigeData", "discoveryCounter"].forEach(k => { st[k] = int(raw[k]); });
+    st.lastTick = num(raw.lastTick, Date.now());
+    for (const k in st.upgrades) st.upgrades[k] = Math.min(2000, int(raw.upgrades && raw.upgrades[k]));
+    for (const k in st.doctrines) st.doctrines[k] = Math.min(findDoctrine(k).maxLvl, int(raw.doctrines && raw.doctrines[k]));
+    st.prestigeEarned = Math.max(int(raw.prestigeEarned), st.prestigeData + getSpentData(st.doctrines));
+
+    const chIds = CHALLENGES.map(c => c.id);
+    st.activeChallenge = chIds.includes(raw.activeChallenge) ? raw.activeChallenge : null;
+    st.queuedChallenge = chIds.includes(raw.queuedChallenge) ? raw.queuedChallenge : null;
+    chIds.forEach(id => { if (raw.completedChallenges && raw.completedChallenges[id]) st.completedChallenges[id] = true; });
+    ACHIEVEMENTS.forEach(a => {
+      const when = raw.achievements && raw.achievements[a.id];
+      if (when) st.achievements[a.id] = fromSec(toSec(when)) || new Date().toISOString();
+    });
+
+    let count = 0, maxOrder = 0;
+    for (const key in (raw.bestiary || {})) {
+      const entry = decodeEntry(key, raw.bestiary[key]);
+      if (!entry) continue;
+      st.bestiary[key] = entry;
+      count += 1;
+      if (entry.discoveredOrder > maxOrder) maxOrder = entry.discoveredOrder;
+    }
+    st.discoveryCounter = Math.max(st.discoveryCounter, maxOrder, count);
+    st.selectedZone = ZONES[int(raw.selectedZone)] ? int(raw.selectedZone) : 0;
+    return st;
+  }
+
+  function adoptState(next) {
+    state = next;
+    rebuildStats();
+    clampSelectedZone();
+  }
+
+  // ---------- armazenamento local: localStorage (rápido) + IndexedDB (sem o limite de ~5 MB) ----------
+  let loaded = false;
+  let suspended = false; // outra aba assumiu o jogo
+  let isResetting = false;
+  let dbPromise = null;
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(resolve => {
+      try {
+        const req = indexedDB.open("batisfera", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return dbPromise;
+  }
+
+  async function idbRequest(mode, fn) {
+    const db = await openDb();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction("kv", mode);
+        const req = fn(tx.objectStore("kv"));
+        tx.oncomplete = () => resolve(mode === "readonly" ? req.result : true);
+        tx.onerror = tx.onabort = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  const idbGet = key => idbRequest("readonly", store => store.get(key));
+  const idbSet = (key, value) => idbRequest("readwrite", store => store.put(value, key));
+  const idbClear = () => idbRequest("readwrite", store => store.clear());
+
+  function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function lsRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* armazenamento indisponível */ } }
+  function lsSet(key, value) {
+    try { localStorage.setItem(key, value); return true; }
+    catch (e) { return false; }
+  }
+
+  function setSaveStatus(text, color = "") {
+    const el = document.getElementById("saveStatusLabel");
+    el.textContent = text;
+    el.style.color = color;
+  }
+
+  function saveGame() {
+    if (isResetting || !loaded || suspended) return;
+    state.lastTick = Date.now();
+    const json = JSON.stringify(serializeState());
+    const inLs = lsSet(SAVE_KEY, json);
+    if (!inLs) lsRemove(SAVE_KEY); // nunca deixar uma cópia velha para trás
+    idbSet("save", json).then(ok => {
+      if (!ok && !inLs) setSaveStatus("FALHA AO SALVAR: EXPORTE SEU SAVE AGORA", "var(--accent-red)");
+    });
+  }
+
+  function parseSave(raw) {
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  async function loadGame() {
+    const rawLs = lsGet(SAVE_KEY);
+    const rawIdb = await idbGet("save");
+    const rawLegacy = lsGet(LEGACY_SAVE_KEY);
+    let best = [parseSave(rawLs), parseSave(rawIdb)]
+      .filter(Boolean)
+      .sort((a, b) => (b.lastTick || 0) - (a.lastTick || 0))[0];
+    const migrating = !best && !!rawLegacy;
+    if (migrating) best = parseSave(rawLegacy);
+
+    if (!best && (rawLs || rawIdb || rawLegacy)) {
+      // save ilegível: preservar o original em vez de sobrescrevê-lo
+      await idbSet("corrupted", rawIdb || rawLs || rawLegacy);
+    }
+
+    rebuildStats();
+    if (best) {
+      try {
+        adoptState(sanitizeState(best));
+      } catch (e) {
+        console.error("Erro ao carregar save:", e);
+        await idbSet("corrupted", JSON.stringify(best));
+      }
+    }
+    loaded = true;
+    if (best) {
+      processOfflineProgress(Math.max(0, (Date.now() - state.lastTick) / 1000));
+    }
+    if (migrating) {
+      if (await idbSet("backup_v2", rawLegacy)) lsRemove(LEGACY_SAVE_KEY);
+    }
+    saveGame();
+  }
+
+  // ---------- Supabase ----------
+  function getCloudMeta() {
+    const meta = parseSave(lsGet(CLOUD_META_KEY));
+    return meta && currentCloudUser && meta.userId === currentCloudUser.id && meta.saveId === state.saveId ? meta : null;
+  }
+
+  function setCloudMeta(updatedAt) {
+    lsSet(CLOUD_META_KEY, JSON.stringify({ userId: currentCloudUser.id, saveId: state.saveId, syncedAt: updatedAt, actions: state.actions }));
   }
 
   function setCloudStatus(text, color = "var(--text-muted)") {
@@ -2549,41 +3221,208 @@
     }
   }
 
+  const clock = () => new Date().toTimeString().slice(0, 8);
+
+  function cloudError(prefix, error) {
+    setCloudStatus(`${prefix}: ${String(error && error.message || error).toUpperCase()}`, "var(--accent-red)");
+  }
+
+  // Uma operação de nuvem por vez.
+  function queueCloud(task) {
+    cloudChain = cloudChain.then(task).catch(e => cloudError("FALHA DE CONEXÃO COM A NUVEM", e));
+    return cloudChain;
+  }
+
+  function initSupabase() {
+    if (!window.supabase || !SUPABASE_URL.startsWith("http")) {
+      setCloudStatus("BIBLIOTECA SUPABASE INDISPONÍVEL // JOGANDO OFFLINE", "var(--accent-amber)");
+      return;
+    }
+    try {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      // setTimeout: chamar o Supabase dentro do callback de auth pode travar o cliente
+      sbClient.auth.onAuthStateChange((_event, session) => setTimeout(() => handleSession(session), 0));
+      sbClient.auth.getSession().then(({ data }) => handleSession(data && data.session));
+    } catch (e) {
+      setCloudStatus("ERRO AO INICIALIZAR CLIENTE", "var(--accent-red)");
+    }
+  }
+
+  let activeUserId = null;
+  function handleSession(session) {
+    const user = session && session.user;
+    if (!user) {
+      if (activeUserId !== null) setCloudStatus("DESCONECTADO");
+      activeUserId = null;
+      currentCloudUser = null;
+      cloudReady = false;
+      updateCloudUI();
+      return;
+    }
+    if (user.id === activeUserId) return; // renovação de token / foco da aba
+    if (!user.email_confirmed_at && !user.confirmed_at) {
+      setCloudStatus("CONFIRME SEU E-MAIL ANTES DE SINCRONIZAR", "var(--accent-amber)");
+      return;
+    }
+    activeUserId = user.id;
+    currentCloudUser = user;
+    cloudReady = false;
+    updateCloudUI();
+    setCloudStatus("CONECTADO // SINCRONIZANDO...", "var(--accent-cyan)");
+    queueCloud(reconcileCloud);
+  }
+
   function updateCloudUI() {
     const authForm = document.getElementById("cloudAuthForm");
     const loggedPanel = document.getElementById("cloudLoggedPanel");
     const emailLabel = document.getElementById("cloudUserEmail");
-    if (!authForm || !loggedPanel) return;
+    authForm.style.display = currentCloudUser ? "none" : "flex";
+    loggedPanel.style.display = currentCloudUser ? "flex" : "none";
+    emailLabel.textContent = currentCloudUser ? (currentCloudUser.email || currentCloudUser.id) : "---";
+  }
 
-    if (currentCloudUser) {
-      authForm.style.display = "none";
-      loggedPanel.style.display = "flex";
-      emailLabel.textContent = currentCloudUser.email || currentCloudUser.id;
+  async function fetchCloudRow() {
+    const { data, error } = await sbClient
+      .from(SUPABASE_TABLE)
+      .select("save_data, updated_at")
+      .eq("user_id", currentCloudUser.id)
+      .maybeSingle();
+    if (error) throw error;
+    return data && data.save_data ? data : null;
+  }
+
+  // force = sobrescreve; senão só grava se ninguém mais gravou desde a última sincronização.
+  async function pushCloud(force) {
+    if (suspended) return false;
+    const meta = getCloudMeta();
+    if (!force && !(meta && meta.syncedAt)) {
+      cloudReady = false;
+      await reconcileCloud();
+      return false;
+    }
+    const stamp = new Date().toISOString();
+    state.lastTick = Date.now();
+    const sentActions = state.actions;
+    const save_data = serializeState();
+    cloudDirty = false;
+
+    let response;
+    if (!force) {
+      response = await sbClient.from(SUPABASE_TABLE)
+        .update({ save_data, updated_at: stamp })
+        .eq("user_id", currentCloudUser.id)
+        .eq("updated_at", meta.syncedAt)
+        .select("updated_at");
     } else {
-      authForm.style.display = "flex";
-      loggedPanel.style.display = "none";
-      emailLabel.textContent = "---";
+      response = await sbClient.from(SUPABASE_TABLE)
+        .upsert({ user_id: currentCloudUser.id, save_data, updated_at: stamp }, { onConflict: "user_id" })
+        .select("updated_at");
+    }
+    if (response.error) {
+      cloudDirty = true;
+      cloudError("ERRO AO SALVAR NUVEM", response.error);
+      return false;
+    }
+    const row = Array.isArray(response.data) ? response.data[0] : response.data;
+    if (!row) { // outro aparelho gravou: comparar antes de qualquer novo envio
+      cloudDirty = true;
+      cloudReady = false;
+      await reconcileCloud();
+      return false;
+    }
+    lsSet(CLOUD_META_KEY, JSON.stringify({ userId: currentCloudUser.id, saveId: save_data.saveId, syncedAt: row.updated_at, actions: sentActions }));
+    cloudReady = true;
+    setCloudStatus(`SINCRONIZADO EM NUVEM (${clock()})`, "var(--accent-teal)");
+    return true;
+  }
+
+  async function applyCloudRow(row) {
+    const next = sanitizeState(row.save_data);
+    await idbSet("backup", JSON.stringify(serializeState())); // cópia do que será substituído
+    adoptState(next);
+    processOfflineProgress(Math.max(0, (Date.now() - state.lastTick) / 1000));
+    setCloudMeta(row.updated_at);
+    cloudReady = true;
+    cloudDirty = false;
+    saveGame();
+    refreshAll();
+    setCloudStatus(`SAVE CARREGADO DA NUVEM (${clock()})`, "var(--accent-teal)");
+  }
+
+  const isTrivial = st => st.prestigeCount === 0 && st.actions === 0 && num(st.totalCatches) < 200;
+
+  function progressOf(st) {
+    return [num(st.prestigeCount), Object.keys(st.bestiary || {}).length, num(st.totalCatches), num(st.actions)];
+  }
+
+  const dominates = (a, b) => progressOf(a).every((v, i) => v >= progressOf(b)[i]);
+
+  function describeSave(label, st) {
+    const [exp, species, catches] = progressOf(st);
+    return `${label}: ${exp} expedições · ${species.toLocaleString("pt-BR")} espécies · ${catches.toLocaleString("pt-BR")} capturas · último registro ${formatDateTimeBR(new Date(num(st.lastTick)).toISOString())}`;
+  }
+
+  async function reconcileCloud() {
+    if (!currentCloudUser) return;
+    const userId = currentCloudUser.id;
+    const row = await fetchCloudRow();
+    if (!currentCloudUser || currentCloudUser.id !== userId) return;
+    if (!row) {
+      await pushCloud(true);
+      return;
+    }
+
+    const remote = row.save_data;
+    const meta = getCloudMeta();
+    // 1. a nuvem é exatamente o que este aparelho enviou: o local é a continuação
+    if (meta && meta.syncedAt === row.updated_at) {
+      await pushCloud(true);
+      return;
+    }
+
+    let choice = null;
+    if (meta) {
+      // 2. outro aparelho gravou; quem não teve ações do jogador desde a última sincronia cede
+      if (state.actions === meta.actions) choice = "remote";
+      else if (int(remote.actions) === meta.actions) choice = "local";
+    } else if (isTrivial(state) || dominates(remote, state)) {
+      choice = "remote";
+    } else if (isTrivial(Object.assign({ prestigeCount: 0, actions: 0 }, remote))) {
+      choice = "local";
+    }
+
+    if (!choice) {
+      cloudReady = false;
+      choice = await askModal("Dois progressos diferentes", [
+        describeSave("NUVEM", remote),
+        describeSave("ESTE APARELHO", state),
+        "Escolha qual manter. O outro será substituído (uma cópia do aparelho fica em backup local)."
+      ], [
+        { label: "DECIDIR DEPOIS", value: "later" },
+        { label: "USAR NUVEM", value: "remote", css: "btn-primary" },
+        { label: "MANTER ESTE APARELHO", value: "local", css: "btn-amber" }
+      ]);
+      if (!currentCloudUser || currentCloudUser.id !== userId) return;
+    }
+
+    if (choice === "remote") {
+      await applyCloudRow(row);
+    } else if (choice === "local") {
+      await idbSet("backup_cloud", JSON.stringify(remote));
+      await pushCloud(true);
+    } else {
+      cloudReady = false;
+      setCloudStatus("SINCRONIZAÇÃO PAUSADA // USE ENVIAR OU BAIXAR", "var(--accent-amber)");
     }
   }
 
-  async function onCloudUserReady(user) {
-    if (!user.email_confirmed_at && !user.confirmed_at) {
-      currentCloudUser = null;
-      updateCloudUI();
-      setCloudStatus("CONFIRME SEU E-MAIL ANTES DE SINCRONIZAR", "var(--accent-amber)");
-      return;
-    }
-    currentCloudUser = user;
-    updateCloudUI();
-    setCloudStatus("CONECTADO // SINCRONIZANDO...", "var(--accent-cyan)");
-    await cloudLoad(false);
+  function autoCloudSave() {
+    if (!currentCloudUser || !cloudReady || !cloudDirty || isResetting) return;
+    queueCloud(() => (cloudReady && currentCloudUser) ? pushCloud(false) : null);
   }
 
   async function cloudSignUp() {
-    if (!sbClient) {
-      setCloudStatus("CONFIGURE SUPABASE_URL E ANON_KEY NO CÓDIGO", "var(--accent-amber)");
-      return;
-    }
+    if (!sbClient) return;
     const email = document.getElementById("cloudEmail").value.trim();
     const password = document.getElementById("cloudPassword").value;
     if (!email || password.length < 6) {
@@ -2593,23 +3432,19 @@
     setCloudStatus("CRIANDO CONTA...", "var(--accent-cyan)");
     const { data, error } = await sbClient.auth.signUp({ email, password });
     if (error) {
-      setCloudStatus(`ERRO CADASTRO: ${error.message.toUpperCase()}`, "var(--accent-red)");
+      cloudError("ERRO CADASTRO", error);
       return;
     }
     if (data && data.user && !data.session) {
       setCloudStatus("CONTA CRIADA // CONFIRME O LINK ENVIADO NO SEU E-MAIL PARA ENTRAR", "var(--accent-teal)");
-    } else if (data && data.user) {
-      await onCloudUserReady(data.user);
-      await cloudSave(true);
+    } else if (data && data.session) {
+      handleSession(data.session);
     }
   }
   window.cloudSignUp = cloudSignUp;
 
   async function cloudSignIn() {
-    if (!sbClient) {
-      setCloudStatus("CONFIGURE SUPABASE_URL E ANON_KEY NO CÓDIGO", "var(--accent-amber)");
-      return;
-    }
+    if (!sbClient) return;
     const email = document.getElementById("cloudEmail").value.trim();
     const password = document.getElementById("cloudPassword").value;
     if (!email || !password) {
@@ -2619,144 +3454,46 @@
     setCloudStatus("AUTENTICANDO...", "var(--accent-cyan)");
     const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
     if (error) {
-      setCloudStatus(`ERRO LOGIN: ${error.message.toUpperCase()}`, "var(--accent-red)");
+      cloudError("ERRO LOGIN", error);
       return;
     }
-    if (data && data.user) {
-      await onCloudUserReady(data.user);
-    }
+    if (data && data.user) handleSession(data.session || { user: data.user });
   }
   window.cloudSignIn = cloudSignIn;
 
   async function cloudSignOut() {
     if (!sbClient) return;
+    autoCloudSave();
+    await cloudChain;
     await sbClient.auth.signOut();
-    currentCloudUser = null;
-    updateCloudUI();
-    setCloudStatus("DESCONECTADO", "var(--text-muted)");
+    handleSession(null);
+    setCloudStatus("DESCONECTADO");
   }
   window.cloudSignOut = cloudSignOut;
 
-  async function cloudSave(manual = false) {
+  async function cloudSave() {
     if (!sbClient || !currentCloudUser) return;
-    if (manual) setCloudStatus("ENVIANDO SAVE PARA NUVEM...", "var(--accent-cyan)");
-    const payload = {
-      user_id: currentCloudUser.id,
-      save_data: state,
-      updated_at: new Date().toISOString()
-    };
-    const { error } = await sbClient
-      .from("batisfera_saves")
-      .upsert(payload, { onConflict: "user_id" });
-
-    if (error) {
-      setCloudStatus(`ERRO AO SALVAR NUVEM: ${error.message.toUpperCase()}`, "var(--accent-red)");
-    } else {
-      const hora = new Date().toTimeString().slice(0, 8);
-      setCloudStatus(`SINCRONIZADO EM NUVEM (${hora})`, "var(--accent-teal)");
-    }
+    const ok = await confirmModal("Enviar para a nuvem?",
+      ["O save da nuvem será substituído pelo deste aparelho."], "ENVIAR");
+    if (!ok) return;
+    setCloudStatus("ENVIANDO SAVE PARA NUVEM...", "var(--accent-cyan)");
+    await queueCloud(() => pushCloud(true));
   }
   window.cloudSave = cloudSave;
 
-  async function cloudLoad(manual = false) {
+  async function cloudLoad() {
     if (!sbClient || !currentCloudUser) return;
-    if (manual) setCloudStatus("BUSCANDO SAVE NA NUVEM...", "var(--accent-cyan)");
-    const { data, error } = await sbClient
-      .from("batisfera_saves")
-      .select("save_data, updated_at")
-      .eq("user_id", currentCloudUser.id)
-      .maybeSingle();
-
-    if (error) {
-      setCloudStatus(`ERRO AO LER NUVEM: ${error.message.toUpperCase()}`, "var(--accent-red)");
-      return;
-    }
-
-    if (!data || !data.save_data) {
-      await cloudSave(false);
-      return;
-    }
-
-    const remoteState = data.save_data;
-    const remoteTick = remoteState.lastTick || 0;
-    const localTick = state.lastTick || 0;
-
-    if (manual || remoteTick > localTick || state.totalCatches === 0) {
-      state = Object.assign({}, {
-        currency: 0,
-        totalEarnedRun: 0,
-        totalCatches: 0,
-        selectedZone: 0,
-        prestigeCount: 0,
-        prestigeData: 0,
-        upgrades: { line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 },
-        doctrines: { tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 },
-        activeChallenge: null,
-        queuedChallenge: null,
-        completedChallenges: {},
-    achievements: {},
-        bestiary: {},
-        discoveryCounter: 0,
-        lastTick: Date.now(),
-        cycleProgress: 0
-      }, remoteState);
-      state.upgrades = Object.assign({ line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 }, remoteState.upgrades || {});
-      state.doctrines = Object.assign({ tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 }, remoteState.doctrines || {});
-      state.completedChallenges = remoteState.completedChallenges || {};
-      state.achievements = remoteState.achievements || {};
-      state.bestiary = remoteState.bestiary || {};
-      if (!state.discoveryCounter) {
-        state.discoveryCounter = Object.keys(state.bestiary).length;
-      }
-      const now = Date.now();
-      const elapsedSec = Math.max(0, (now - (state.lastTick || now)) / 1000);
-      processOfflineProgress(elapsedSec);
-      saveGame(false);
-      updateUI();
-      renderBestiary();
-      const hora = new Date().toTimeString().slice(0, 8);
-      setCloudStatus(`SAVE CARREGADO DA NUVEM (${hora})`, "var(--accent-teal)");
-    } else {
-      await cloudSave(false);
-    }
+    const ok = await confirmModal("Baixar da nuvem?",
+      ["O progresso deste aparelho será substituído pelo da nuvem."], "BAIXAR");
+    if (!ok) return;
+    setCloudStatus("BUSCANDO SAVE NA NUVEM...", "var(--accent-cyan)");
+    await queueCloud(async () => {
+      const row = await fetchCloudRow();
+      if (row) await applyCloudRow(row);
+      else setCloudStatus("NENHUM SAVE NA NUVEM", "var(--accent-amber)");
+    });
   }
   window.cloudLoad = cloudLoad;
-
-  function saveGame(syncCloud = true) {
-    if (isResetting) return;
-    state.lastTick = Date.now();
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (e) {
-      console.error("Falha ao gravar save local:", e);
-    }
-    if (syncCloud && currentCloudUser) {
-      cloudSave(false);
-    }
-  }
-
-  function loadGame() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        state = Object.assign({}, state, parsed);
-        state.upgrades = Object.assign({ line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 }, parsed.upgrades || {});
-        state.doctrines = Object.assign({ tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 }, parsed.doctrines || {});
-        state.completedChallenges = parsed.completedChallenges || {};
-        state.achievements = parsed.achievements || {};
-        state.bestiary = parsed.bestiary || {};
-        if (!state.discoveryCounter) {
-          state.discoveryCounter = Object.keys(state.bestiary).length;
-        }
-        const now = Date.now();
-        const elapsedSec = Math.max(0, (now - (state.lastTick || now)) / 1000);
-        processOfflineProgress(elapsedSec);
-      }
-    } catch (e) {
-      console.error("Erro ao carregar save:", e);
-    }
-  }
 
   function formatDateTimeBR(isoStr) {
     if (!isoStr) return "Sem carimbo (pré-atualização)";
@@ -2767,63 +3504,7 @@
   }
 
   function buildPrintFishSVG(item) {
-    const seed = item.seed || hashString(item.name || "fish");
-    const rand = mulberry32(seed);
-    const printColors = ["#334155", "#047857", "#0369a1", "#4338ca", "#7e22ce", "#be185d", "#b45309", "#b91c1c"];
-    const strokeColor = printColors[item.rarityId] || "#0f172a";
-
-    const width = 96;
-    const height = 46;
-    const cx = width * 0.52;
-    const cy = height * 0.5;
-    const bodyLen = (48 + rand() * 48) * (width / 220);
-    const bodyHeight = (16 + rand() * 28) * (height / 140);
-    const noseX = cx + bodyLen * 0.55;
-    const tailX = cx - bodyLen * 0.55;
-
-    const ctrlTopY = cy - bodyHeight * (0.8 + rand() * 0.6);
-    const ctrlBotY = cy + bodyHeight * (0.8 + rand() * 0.6);
-    const bodyPath = `M ${noseX.toFixed(1)} ${cy.toFixed(1)} Q ${cx.toFixed(1)} ${ctrlTopY.toFixed(1)} ${tailX.toFixed(1)} ${cy.toFixed(1)} Q ${cx.toFixed(1)} ${ctrlBotY.toFixed(1)} ${noseX.toFixed(1)} ${cy.toFixed(1)} Z`;
-
-    const tailSpan = (12 + rand() * 18) * (height / 140);
-    const tailLen = (16 + rand() * 16) * (width / 220);
-    const tailPath = `M ${tailX.toFixed(1)} ${cy.toFixed(1)} L ${(tailX - tailLen).toFixed(1)} ${(cy - tailSpan).toFixed(1)} L ${(tailX - tailLen * 0.65).toFixed(1)} ${cy.toFixed(1)} L ${(tailX - tailLen).toFixed(1)} ${(cy + tailSpan).toFixed(1)} Z`;
-
-    let spinesSvg = "";
-    const rarityLvl = item.rarityId || 0;
-    const spineCount = 2 + Math.floor(rand() * 5) + Math.floor(rarityLvl / 2);
-    for (let i = 0; i < spineCount; i++) {
-      const t = 0.25 + (i / spineCount) * 0.5;
-      const sx = tailX + (noseX - tailX) * t;
-      const syTop = cy - bodyHeight * 0.45;
-      const syBot = cy + bodyHeight * 0.45;
-      const sLen = (8 + rand() * 14) * (height / 140);
-      spinesSvg += `<line x1="${sx.toFixed(1)}" y1="${syTop.toFixed(1)}" x2="${(sx - 2).toFixed(1)}" y2="${(syTop - sLen).toFixed(1)}" stroke="${strokeColor}" stroke-width="1"/>`;
-      if (rand() > 0.45) {
-        spinesSvg += `<line x1="${sx.toFixed(1)}" y1="${syBot.toFixed(1)}" x2="${(sx - 2).toFixed(1)}" y2="${(syBot + sLen * 0.8).toFixed(1)}" stroke="${strokeColor}" stroke-width="1"/>`;
-      }
-    }
-
-    let eyesSvg = "";
-    const eyeCount = rand() < 0.2 ? 0 : (rand() < 0.8 ? 1 : 2 + Math.floor(rand() * 2));
-    for (let e = 0; e < eyeCount; e++) {
-      const ex = noseX - bodyLen * (0.2 + e * 0.09);
-      const ey = cy - bodyHeight * (0.12 - e * 0.08);
-      const er = Math.max(1.2, (2.2 + rand() * 2.5) * (width / 220));
-      eyesSvg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${er.toFixed(1)}" stroke="${strokeColor}" stroke-width="1" fill="#ffffff"/>`;
-      eyesSvg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="0.6" fill="${strokeColor}"/>`;
-    }
-
-    let lureSvg = "";
-    if ((item.zoneId || 0) >= 1 || rand() > 0.55) {
-      const lx1 = noseX - 2;
-      const ly1 = cy - bodyHeight * 0.2;
-      const lx2 = noseX + (12 + rand() * 10) * (width / 220);
-      const ly2 = cy - bodyHeight * 0.6 - (rand() * 10) * (height / 140);
-      lureSvg = `<polyline points="${lx1.toFixed(1)},${ly1.toFixed(1)} ${(lx1 + 3).toFixed(1)},${(ly2 - 2).toFixed(1)} ${lx2.toFixed(1)},${ly2.toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="0.9"/><circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="1.3" fill="${strokeColor}"/>`;
-    }
-
-    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">${spinesSvg}<path d="${tailPath}" fill="#e2e8f0" stroke="${strokeColor}" stroke-width="1.1"/><path d="${bodyPath}" fill="#f1f5f9" stroke="${strokeColor}" stroke-width="1.2"/>${lureSvg}${eyesSvg}</svg>`;
+    return buildFishSVG(item, 96, 61, true);
   }
 
   function exportBestiaryPDF() {
@@ -3008,85 +3689,100 @@
 
   function exportSave() {
     saveGame();
-    const jsonStr = JSON.stringify(state);
+    const jsonStr = JSON.stringify(serializeState());
     const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
     const box = document.getElementById("saveStringBox");
     box.value = b64;
     box.select();
-    document.getElementById("saveStatusLabel").textContent = "SAVE EXPORTADO EM BASE64";
+    setSaveStatus("SAVE EXPORTADO EM BASE64");
   }
   window.exportSave = exportSave;
 
-  function importSave() {
-    const box = document.getElementById("saveStringBox");
-    const b64 = box.value.trim();
-    if (!b64) return;
+  async function replaceProgress(next, title, okLabel) {
+    const ok = await confirmModal(title, [
+      describeSave("SERÁ CARREGADO", next),
+      describeSave("SERÁ SUBSTITUÍDO", state)
+    ], okLabel);
+    if (!ok) return false;
+    await idbSet("backup", JSON.stringify(serializeState()));
+    next.saveId = state.saveId; // continua sendo o save deste aparelho
+    next.actions = Math.max(next.actions, state.actions);
+    next.lastTick = Date.now();
+    adoptState(next);
+    commitAction();
+    refreshAll();
+    return true;
+  }
+
+  async function importSave() {
+    const b64 = document.getElementById("saveStringBox").value.trim();
+    if (!b64 || !loaded) return;
+    let next;
     try {
-      const jsonStr = decodeURIComponent(escape(atob(b64)));
-      const parsed = JSON.parse(jsonStr);
-      if (typeof parsed.currency === "number" && parsed.upgrades) {
-        state = Object.assign({}, state, parsed);
-        state.doctrines = Object.assign({ tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 }, parsed.doctrines || {});
-        state.completedChallenges = parsed.completedChallenges || {};
-        state.achievements = parsed.achievements || {};
-        state.lastTick = Date.now();
-        saveGame();
-        updateUI();
-        renderBestiary();
-        document.getElementById("saveStatusLabel").textContent = "SAVE IMPORTADO COM SUCESSO";
-      }
+      next = sanitizeState(JSON.parse(decodeURIComponent(escape(atob(b64)))));
     } catch (e) {
-      document.getElementById("saveStatusLabel").textContent = "ERRO: CÓDIGO BASE64 INVÁLIDO";
+      setSaveStatus("ERRO: CÓDIGO BASE64 INVÁLIDO", "var(--accent-red)");
+      return;
+    }
+    if (await replaceProgress(next, "Importar este save?", "IMPORTAR")) {
+      setSaveStatus("SAVE IMPORTADO COM SUCESSO", "var(--accent-teal)");
     }
   }
   window.importSave = importSave;
 
-  let isResetting = false;
+  async function restoreBackup() {
+    const raw = await idbGet("backup") || await idbGet("backup_v2");
+    let next;
+    try { next = sanitizeState(JSON.parse(raw)); }
+    catch (e) {
+      setSaveStatus("NENHUM BACKUP LOCAL DISPONÍVEL", "var(--accent-amber)");
+      return;
+    }
+    if (await replaceProgress(next, "Restaurar o backup local?", "RESTAURAR")) {
+      setSaveStatus("BACKUP RESTAURADO", "var(--accent-teal)");
+    }
+  }
+  window.restoreBackup = restoreBackup;
 
   async function hardReset() {
-    if (!confirm("Confirmar exclusão permanente de todo o progresso e bestiário?")) return;
+    const ok = await confirmModal("Reiniciar tudo?", [
+      "Todo o progresso e o bestiário serão apagados permanentemente" + (currentCloudUser ? ", inclusive na nuvem." : ".")
+    ], "APAGAR TUDO");
+    if (!ok) return;
     isResetting = true;
-    state = {
-      currency: 0,
-      totalEarnedRun: 0,
-      totalCatches: 0,
-      selectedZone: 0,
-      prestigeCount: 0,
-      prestigeData: 0,
-      upgrades: { line: 0, hull: 0, winch: 0, bait: 0, sonar: 0 },
-      doctrines: { tel_1: 0, tel_2: 0, ext_1: 0, ext_2: 0, stb_1: 0, stb_2: 0 },
-      activeChallenge: null,
-      queuedChallenge: null,
-      completedChallenges: {},
-    achievements: {},
-      bestiary: {},
-      discoveryCounter: 0,
-      lastTick: Date.now(),
-      cycleProgress: 0
-    };
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith("batisfera_")) localStorage.removeItem(k);
-    });
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    await cloudChain;
+    const fresh = defaultState();
+    fresh.actions = state.actions + 1;
+    adoptState(fresh);
     if (sbClient && currentCloudUser) {
       setCloudStatus("ZERANDO SAVE E BESTIÁRIO NA NUVEM...", "var(--accent-amber)");
-      const { error } = await sbClient
-        .from("batisfera_saves")
-        .upsert({
-          user_id: currentCloudUser.id,
-          save_data: state,
-          updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-      if (error) {
-        alert("Aviso ao zerar na nuvem: " + error.message);
-      }
+      try {
+        const { error } = await sbClient.from(SUPABASE_TABLE).upsert(
+          { user_id: currentCloudUser.id, save_data: serializeState(), updated_at: new Date().toISOString() },
+          { onConflict: "user_id" });
+        if (error) alert("Aviso ao zerar na nuvem: " + error.message);
+      } catch (e) { alert("Aviso ao zerar na nuvem: " + e.message); }
     }
+    [SAVE_KEY, LEGACY_SAVE_KEY, CLOUD_META_KEY].forEach(lsRemove);
+    await idbClear();
+    const json = JSON.stringify(serializeState());
+    lsSet(SAVE_KEY, json);
+    await idbSet("save", json);
     location.reload();
   }
   window.hardReset = hardReset;
 
+  function refreshAll() {
+    updateUI();
+    if (document.getElementById("tab-bestiary").classList.contains("active")) {
+      updateFilterZoneCounts();
+      renderBestiary();
+    }
+    if (document.getElementById("tab-achievements").classList.contains("active")) renderAchievements();
+  }
+
   function updateFilterZoneCounts() {
-    const discoveredByZone = getDiscoveredByZoneMap();
+    const discoveredByZone = stats.discoveredByZone;
     const fZone = document.getElementById("filterZone");
     Array.from(fZone.options).forEach(opt => {
       if (opt.value !== "all") {
@@ -3098,6 +3794,7 @@
   }
 
   function initFilters() {
+    buildDepthGauge();
     const fZone = document.getElementById("filterZone");
     ZONES.forEach(z => {
       const opt = document.createElement("option");
@@ -3119,20 +3816,28 @@
 
   let lastFrame = Date.now();
   function gameLoop() {
+    if (suspended) return;
     const now = Date.now();
-    const dt = (now - lastFrame) / 1000;
+    const dt = Math.max(0, (now - lastFrame) / 1000);
     lastFrame = now;
 
     const cycleDur = getCycleDuration(state.upgrades.winch);
-    state.cycleProgress += dt;
 
-    if (state.cycleProgress >= cycleDur) {
-      const catches = Math.floor(state.cycleProgress / cycleDur);
-      state.cycleProgress %= cycleDur;
-      for (let i = 0; i < Math.min(catches, 10); i++) {
-        performCatch();
-      }
+    if (dt > Math.max(120, cycleDur * 10)) {
+      // o computador dormiu ou a aba ficou congelada
+      const total = state.cycleProgress + dt;
+      processOfflineProgress(total);
+      state.cycleProgress = total % cycleDur;
+      saveGame();
       updateUI();
+    } else {
+      state.cycleProgress += dt;
+      if (state.cycleProgress >= cycleDur) {
+        const catches = Math.floor(state.cycleProgress / cycleDur);
+        state.cycleProgress %= cycleDur;
+        for (let i = 0; i < catches; i++) performCatch();
+        updateUI();
+      }
     }
 
     const pct = Math.min(100, (state.cycleProgress / cycleDur) * 100);
@@ -3140,13 +3845,46 @@
     document.getElementById("cycleTimerLabel").textContent = `${state.cycleProgress.toFixed(1)}s / ${cycleDur.toFixed(1)}s`;
   }
 
-  initFilters();
-  loadGame();
-  initSupabase();
-  updateUI();
-  setInterval(gameLoop, 250);
-  setInterval(saveGame, 15000);
-  window.addEventListener("beforeunload", () => saveGame(false));
+  async function claimSingleTab() {
+    if (!window.BroadcastChannel) return;
+    const channel = new BroadcastChannel("batisfera");
+    channel.onmessage = e => {
+      if (e.data !== "takeover" || suspended) return;
+      saveGame();
+      suspended = true;
+      cloudReady = false;
+      askModal("Jogo aberto em outra aba", [
+        "Esta aba foi pausada para as duas não sobrescreverem o mesmo save."
+      ], [{ label: "CONTINUAR NESTA ABA", value: true, css: "btn-primary" }]).then(() => location.reload());
+    };
+    channel.postMessage("takeover");
+    await new Promise(resolve => setTimeout(resolve, 150)); // tempo para a outra aba salvar
+  }
+
+  async function boot() {
+    initFilters();
+    rebuildStats();
+    updateUI();
+    await claimSingleTab();
+    await loadGame();
+    lastFrame = Date.now();
+    updateUI();
+    initSupabase();
+    setInterval(gameLoop, 250);
+    setInterval(saveGame, 15000);
+    setInterval(() => { if (!document.hidden) autoCloudSave(); }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        saveGame();
+        autoCloudSave();
+      } else if (currentCloudUser && !suspended) {
+        queueCloud(reconcileCloud); // confere se outro aparelho avançou
+      }
+    });
+    window.addEventListener("pagehide", saveGame);
+    window.addEventListener("beforeunload", saveGame);
+  }
+  boot();
 })();
 </script>
 </body>
