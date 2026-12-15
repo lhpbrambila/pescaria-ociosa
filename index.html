@@ -802,6 +802,13 @@
   .album-card.unknown { border-style: dashed; }
   .album-card.unknown svg path, .album-card.unknown svg circle { stroke: #5b7a99; }
   .album-name { color: var(--text-bright); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+  .time-big { font-size: 26px; font-weight: 700; color: var(--text-bright); }
+  .time-list { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12px; margin: 8px 0; }
+  .time-list dt { color: var(--text-muted); }
+  .time-list dd { color: var(--text-bright); text-align: right; }
+  .btn-danger { border-color: #7f1d1d; color: #f87171; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  #wipeConfirm { width: 100%; font-size: 16px; min-height: 44px; padding: 8px 10px; background: transparent; color: var(--text-bright); border: 1px solid var(--border-dim); }
   .species-sheet { display: flex; flex-direction: column; gap: 10px; }
   .species-sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 12px; }
   .species-sheet dt { color: var(--text-muted); }
@@ -945,6 +952,13 @@
           Dados Abissais
         </span>
         <span class="metric-val" id="hudPrestige">0 (x1.00)</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label" id="hudTimeLabel">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+          Tempo de Jogo
+        </span>
+        <span class="metric-val" id="hudTime">0s</span>
       </div>
     </div>
   </header>
@@ -1257,6 +1271,17 @@
   <section id="tab-settings" class="tab-panel">
     <div class="box">
       <div class="box-header">
+        <span>TEMPO DE JOGO</span>
+        <span id="timeStatus">EM ANDAMENTO</span>
+      </div>
+      <p class="time-big" id="timeElapsed">0s</p>
+      <p class="mono-note" id="timeStarted"></p>
+      <dl class="time-list" id="timeMarks"></dl>
+      <p class="mono-note">O jogo é zerado quando o álbum fica completo. O relógio conta desde o início, também com o jogo fechado.</p>
+      <div id="timeRecords"></div>
+    </div>
+    <div class="box">
+      <div class="box-header">
         <span>SINCRONIZAÇÃO EM NUVEM (SUPABASE)</span>
         <span id="cloudStatusLabel" style="color:var(--text-muted);">DESCONECTADO</span>
       </div>
@@ -1300,7 +1325,7 @@
           EXPORTAR BESTIÁRIO (PDF)
         </button>
         <button class="btn" style="border-color:#7f1d1d; color:#f87171;" onclick="hardReset()">
-          REINICIAR DADOS DE FÁBRICA
+          ZERAR TUDO E RECOMEÇAR
         </button>
       </div>
       <textarea id="saveStringBox" rows="4" placeholder="Código Base64 de exportação/importação aparecerá aqui..."></textarea>
@@ -1462,9 +1487,124 @@
     { name: "Mutação Polimórfica", mult: 1.75, bodyMod: 3 }
   ];
 
-  const SPECIES_PER_ZONE = SPECIES_BY_ZONE[0].length;
-  const COMBINATIONS_PER_ZONE = PREFIXES.length * SPECIES_PER_ZONE * SUFFIXES.length * MUTATIONS.length;
-  const TOTAL_COMBINATIONS = ZONES.length * COMBINATIONS_PER_ZONE;
+  // ---------- oceano procedural ----------
+  // Cada jogo novo sorteia uma semente; dela saem as espécies, os epítetos e os tamanhos de cada zona.
+  // worldSeed 0 = oceano original (saves anteriores). Mudar o gerador muda os nomes de saves existentes.
+  // Nome = animal marinho-característica + aparência + lugar. "species" lista só combinações que fazem sentido.
+  // Adjetivos usam @ na vogal que concorda com o gênero.
+  const FEMALE_BASES = new Set("Sardinha Anchova Cavala Garoupa Solha Enguia Moreia Lula Medusa Quimera Estrela Anêmona Merluza".split(" "));
+  const WORLD_ZONES = [
+    { species: "Peixe=Agulha,Anjo,Arlequim,Borboleta,Cofre,Flauta,Folha,Leão,Palhaço,Papagaio,Porco,Trombeta,Voador,Cirurgião,Zebra Sardinha=Verdadeira,de-Prata,Bandeira Anchova=Listrada,de-Cardume Cavala=Pintada,Real Robalo=Flecha,de-Mangue Garoupa=Verdadeira,Pintada,Gato Linguado=Areia,Ocelado Pargo=Rosa,Olho-de-Boi Tubarão=Martelo,Tigre,Limão,Leopardo Moreia=Zebra,Pintada Polvo=Mimético,de-Recife Lula=Calamar,de-Recife Medusa=Lua,Juba-de-Leão Camarão=Pistola,Listrado,Palhaço Estrela=Almofada,de-Espinhos Caranguejo=Ermitão,Ferradura,Violinista",
+      adj: "Marmorizad@ Dourad@ Azulad@ Esmeralda Furta-Cor Rajad@ Esverdead@ Amarelad@ Ligeir@ Saltador|Saltadora Cintilante Veloz",
+      suf: "do Recife;dos Corais;do Sargaço;da Superfície;da Laguna;das Marés;da Arrebentação;do Banco de Areia;das Ilhas;da Baía;dos Costões;das Águas Claras" },
+    { species: "Peixe=Lanterna,Machado,Víbora,Barril,Pérola,Sabre,Espelho,Dente-de-Sabre,Cabeça-Transparente,Luneta,Boca-de-Cerda,Serra Lula=Vaga-Lume,Lanterna,de-Vidro,Joia,Vampiro,Cacho Polvo=de-Cristal,de-Vidro,Telescópio,Argonauta Medusa=Coroa,Sino,Capacete,de-Aequorea,Vespa-do-Mar Enguia=Bico-de-Pato,Fita,Faca Camarão=de-Neon,Sergestídeo,Cuspidor,Vermelho Tubarão=Lanterna,Charuto,Anão,Boca-Grande Merluza=Azul,de-Olho-Grande Anchova=Lanterna,Fantasma Cavala=Cobra,Lanterna",
+      adj: "Fosforescente Luminos@ Violáce@ Escarlate Iridescente Piscante Carmesim Acobreado|Acobreada Faiscante Púrpura Reluzente Diáfan@",
+      suf: "do Crepúsculo;da Penumbra;da Meia-Água;do Talude;da Coluna Azul;da Migração Noturna;das Correntes Frias;do Mar Aberto;dos Montes Submarinos;da Termoclina;do Cânion Submarino;das Águas Turvas" },
+    { species: "Peixe=Ogro,Gancho,Diabo,Sapo,Lobo,Balão,Engolidor,Dragão,Anzol,Pescador,Boca-Larga,Baleia,Caveira Enguia=Pelicano,Snipe,Dente-de-Serra,de-Garganta Tubarão=Cobra,Duende,de-Seis-Guelras,da-Groenlândia,Frade Quimera=de-Nariz-Longo,Rato,Elefante Lula=Colossal,Gigante,Chicote,Gancho Polvo=Manta,de-Sete-Braços,Gelatinoso Tamboril=Negro,de-Barbilhão,Espinhoso,Peludo Isópode=Gigante,Barata-do-Mar Medusa=Fantasma,Gigante Camarão=Víbora,Escarlate",
+      adj: "Enegrecid@ Dentad@ Corcunda Famint@ Farpad@ Disforme Ossud@ Cavernos@ Encurvad@ Rugos@ Voraz Inflad@",
+      suf: "da Meia-Noite;do Breu;da Zona Escura;do Grande Azul;das Águas Fundas;da Escarpa;do Vale Submerso;da Bacia Escura;das Trevas;do Mar Profundo;da Ressurgência;do Precipício" },
+    { species: "Peixe=Tripé,Lagarto,Granadeiro,Rato,Brótula,Cusk,Pedra,Sapato,Cauda-de-Rato,Aranha,Mão Enguia=de-Lodo,Cortadora,Sinafobrânquida Polvo=Dumbo,Orelhudo,de-Barbatanas,Fantasma Pepino=Alado,Leitão,Rosado,Nadador Estrela=Cesta,do-Lodo,Margarida,Quebradiça Anêmona=Vênus,Carnívora,Tulipa Caranguejo=Aranha,Rei,Iéti,Porcelana Isópode=do-Lodo,Espinhoso Camarão=de-Antenas-Longas,Pistola-Cego Ouriço=de-Lodo,de-Fogo,Lápis,Coração Bacalhau=Abissal,Antártico,de-Fundo Tamboril=Morcego,de-Lábio-Vermelho",
+      adj: "Sedentári@ Leitos@ Poeirent@ Calcári@ Imóvel Enrugad@ Lent@ Esbranquiçad@ Rastejante Escavador|Escavadora Acinzentad@ Gelatinos@",
+      suf: "da Planície;do Lodo;da Neve Marinha;dos Sedimentos;das Argilas;dos Naufrágios;dos Nódulos;das Carcaças;do Chão Marinho;da Bacia Abissal;das Esponjas;das Dunas Fundas" },
+    { species: "Peixe=Caracol,Gelatina,Gelo,Fantasma,Etéreo,Girino,Fita,Enguia,Pérola-Cega,Seda,Vela,Nuvem Anfípode=Titã,Branco,Saltador,Gigante,das-Trincheiras Medusa=Pálida,Diadema,de-Profundidade,Cubo Náutilo=Negro,Branco,Gigante Enguia=Fantasma,Translúcida,Agulha Isópode=Hadal,Blindado,Anão Polvo=Caracol,Pálido,de-Fossa Pepino=de-Fossa,Fantasma,Gelatina Estrela=de-Fossa,Serpente,Pena Lula=de-Fossa,Magnapinna,Anã Camarão=Gigante,Fantasma Verme=Poliqueta,Escamoso,Bola-de-Fogo Brótula=Fantasma,de-Fossa",
+      adj: "Gélid@ Aveludad@ Comprimid@ Leitos@ Delicad@ Imaculad@ Trêmul@ Frágil Descorad@ Flácid@ Nacarad@ Azul-Pálido|Azul-Pálida",
+      suf: "das Fossas;da Grande Pressão;das Fendas Frias;da Trincheira;das Marianas;do Poço Hadal;das Águas Mortas;do Último Abismo;das Paredes Íngremes;do Sulco Profundo;da Fossa de Java;da Fossa de Tonga" },
+    { species: "Peixe=Basalto,Granito,Ardósia,Carvão,Couraçado,Escorpião,Placa,Bigorna,Martelo,Cofre-de-Ferro,Lixa,Rocha Enguia=Sulfúrica,de-Fenda,de-Magma,Couraçada Quimera=de-Ferro,Vulcânica,de-Cinzas,Blindada Lula=Tectônica,de-Obsidiana,de-Ferrão Polvo=Tectônico,de-Rocha,de-Fissura Trilobita=Vivo,Blindado,Espinhoso,Rolador Caranguejo=de-Basalto,Couraça,Pedregulho,Tanque Amonite=Pétreo,Enrolado,de-Quilha Verme=de-Rocha,Perfurador,Escavador Tubarão=de-Espinhos,Lixa,Serra Garoupa=de-Fissura,Pétrea Isópode=Pétreo,Encouraçado Moreia=de-Basalto,de-Fenda",
+      adj: "Acinzentad@ Lascad@ Magmátic@ Rachad@ Ferruginos@ Chamuscad@ Maciç@ Áspero|Áspera Cascud@ Escur@ Granulad@ Fossilizad@",
+      suf: "das Placas;das Lavas Antigas;das Rachaduras;do Basalto;da Falha;da Dorsal;das Escórias;do Rifte;das Rochas Vivas;das Almofadas de Lava;da Cordilheira Submersa;do Desfiladeiro" },
+    { species: "Peixe=Cristal,Prisma,Quartzo,Vitral,Diamante,Jade,Ametista,Safira,Topázio,Turmalina,Opala,Lente Celacanto=Negro,Cego,Azul,Real Amonite=Vítreo,Abissal,Espiral,de-Quartzo Enguia=Cristalina,de-Âmbar,Caleidoscópio Lula=Cristalina,Prisma,de-Berilo Polvo=Prisma,Mosaico,de-Jade Trilobita=Cristal,Geodo,de-Mica Medusa=Geométrica,Octogonal,Caleidoscópio Quimera=de-Quartzo,Prisma Camarão=de-Cristal,Ametista Caranguejo=Cristalino,Geodo Náutilo=Prisma,de-Nácar,Vitral Estrela=de-Cristal,Facetada Anêmona=de-Vidro,Prisma",
+      adj: "Translúcid@ Lustros@ Irisad@ Límpid@ Angulos@ Polid@ Multifacetad@ Diáfan@ Lapidad@ Refletor|Refletora Perolad@ Azul-Cobalto",
+      suf: "das Geodas;das Cavernas de Vidro;do Veio Profundo;dos Cristais;das Jazidas;das Grutas do Manto;da Caverna Azul;dos Túneis Alagados;do Lago Subterrâneo;da Galeria Funda;das Estalactites;da Câmara Cristalina" },
+    { species: "Peixe=Fumarola,Vulcão,Braseiro,Enxofre,Fornalha,Tição,Pirita,Fuligem,Salamandra,Cobre,Gêiser,Lava Enguia=Térmica,de-Enxofre,de-Salmoura Caranguejo=Chaminé,de-Pirita,Peludo,Caldeira Camarão=Hidrotermal,Cego-de-Fenda,de-Ventosa Verme=Tubícola,Pompeia,de-Pirita,Sulfúrico,Palmeira Polvo=Escaldante,de-Enxofre,Vulcânico Lula=Incandescente,Térmica,de-Fumaça Anêmona=Hidrotermal,Chama,de-Enxofre Medusa=Térmica,Fumarola Estrela=de-Lava,Sulfúrica Quimera=Cinza,de-Fumarola Trilobita=Sulfúrico,Braseiro Náutilo=Térmico,de-Cobre Amonite=de-Pirita,Ferrugem",
+      adj: "Chamejante Sulfuros@ Abrasad@ Rubr@ Fumegante Ardente Enferrujad@ Calcinad@ Borbulhante Avermelhad@ Tostad@ Alaranjad@",
+      suf: "das Chaminés;do Enxofre;da Água Fervente;das Fumaças Negras;dos Vapores;das Salmouras;dos Minerais;do Sopro Quente;da Caldeira Submarina;das Fontes Termais;do Campo Hidrotermal;das Fumaças Brancas" },
+    { species: "Peixe=Chumbo,Ferro,Tungstênio,Osso,Elmo,Escudo,Tanque,Rinoceronte,Tatu,Touro,Bola-de-Chumbo,Panqueca,Achatado Enguia=de-Chumbo,Cabo-de-Aço,Couraça Náutilo=de-Ósmio,de-Ferro,Couraçado Isópode=Denso,Tatu,de-Elmo Trilobita=Denso,Escudo,de-Chumbo Quimera=de-Chumbo,de-Platina Polvo=Pedra,Panqueca,Achatado Medusa=Chumbo,Densa,Sino-de-Ferro Lula=de-Chumbo,Blindada Caranguejo=Comprimido,Couraçado,de-Elmo Amonite=de-Ósmio,Colosso Tubarão=Chumbo,Couraçado Estrela=de-Ferro,de-Chumbo Solha=Prensada,de-Ferro Celacanto=de-Chumbo,Couraçado",
+      adj: "Massud@ Compact@ Pesad@ Plúmbe@ Rombud@ Metálic@ Calejad@ Atarracad@ Reforçad@ Cinzent@ Robust@ Inflexível",
+      suf: "das Mil Atmosferas;do Poço Denso;da Salmoura Pesada;das Águas Metálicas;do Fundo Esmagador;da Grande Compressão;das Profundas Jazidas;do Abismo de Ferro;da Depressão Máxima;do Leito Metálico;das Águas Imóveis;da Fossa de Chumbo" },
+    { species: "Peixe=Leviatã,Remo,Lua,Sol,Rei-dos-Mares,Dinossauro,Pulmonado,Patriarca Celacanto=Primordial,Ancestral,Imperador,Gigante Tubarão=Megalodonte,Ancestral,Helicoprion,Pré-Histórico Enguia=Imperatriz,Dragão,Rainha Serpente-Marinha=Real,Coroada,Ancestral Lula=Kraken,Imperial,Patriarca Polvo=Imperial,Titã,Kraken Medusa=Imperatriz,Juba-Real,Titã Amonite=Ancestral,Imperial,Gigante Trilobita=Rei,Imperial,Primordial Náutilo=Imperial,Primordial,Ancestral Quimera=Primordial,Imperatriz Estrela=Imperial,Ancestral Moreia=Imperatriz,Gigante",
+      adj: "Ancião|Anciã Antiquíssim@ Imens@ Majestos@ Venerável Obscur@ Luminos@ Espectral Imemorial Formidável Solitári@ Lendári@",
+      suf: "do Fim do Mundo;do Mar Primitivo;de Antes do Homem;do Oceano sem Fundo;das Águas Eternas;do Primeiro Mar;das Lendas;do Último Abismo Conhecido;dos Mapas Antigos;das Histórias de Marujos;do Mar Perdido;da Aurora dos Mares" }
+  ];
+  const SHARED_ADJ = "Silencios@ Discret@ Sombri@ Arcaic@ Errante Furtiv@ Paciente Esquiv@ Noturn@ Dormente Tímid@ Arisc@ Manchad@ Esgui@ Matreir@ Curios@";
+  const SHARED_SUF = "das Profundezas;do Abismo;do Fundo;da Escuridão;das Correntes;da Névoa;do Silêncio;da Fenda;das Sombras;do Norte;do Sul;do Atlântico;do Pacífico;do Índico;do Ártico;das Águas Frias";
+
+  // Espécies por zona (soma 250) e pares de epítetos [adjetivos, complementos]: embaralhados a cada jogo.
+  // [espécies, adjetivos, complementos]: espécies x adjetivos x complementos x 4 mutações = 25.600 por zona.
+  // As formas são sorteadas entre as zonas a cada jogo; as espécies somam 250 e as variantes, 256.000.
+  const ZONE_SHAPES = [[16, 20, 20], [16, 20, 20], [16, 20, 20], [20, 16, 20], [20, 16, 20], [25, 16, 16], [25, 16, 16], [32, 10, 20], [40, 10, 16], [40, 10, 16]];
+
+  const worlds = new Map();
+  const newWorldSeed = () => 1 + Math.floor(Math.random() * 2147483646);
+
+  function shuffled(list, rng) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function adjectiveForms(word) {
+    if (word.includes("|")) return word.split("|");
+    return [word.replace("@", "o"), word.replace("@", "a")];
+  }
+
+  function buildWorld(seed) {
+    let zones;
+    if (!seed) {
+      const adj = PREFIXES.map(p => [p, p]);
+      zones = SPECIES_BY_ZONE.map(species => ({ species, female: species.map(() => 0), adj, suffixes: SUFFIXES }));
+    } else {
+      const rng = mulberry32(seed);
+      const shapes = shuffled(ZONE_SHAPES, rng);
+      const sizes = shapes.map(x => x[0]);
+      const epithets = shapes.map(x => rng() < 0.5 ? [x[1], x[2]] : [x[2], x[1]]);
+      const used = new Set();
+      zones = WORLD_ZONES.map((def, z) => {
+        const names = def.species.split(" ").flatMap(group => {
+          const [base, mods] = group.split("=");
+          return mods.split(",").map(mod => `${base}-${mod}`);
+        });
+        const species = shuffled(names.filter(n => !used.has(n)), rng).slice(0, sizes[z]);
+        species.forEach(n => used.add(n));
+        const female = species.map(n => FEMALE_BASES.has(n.split("-")[0]) || n.startsWith("Serpente-Marinha") ? 1 : 0);
+        const [nAdj, nSuf] = epithets[z];
+        const pick = (own, common, n) => {
+          const fromZone = Math.min(own.length, Math.ceil(n * 0.65));
+          return shuffled(own, rng).slice(0, fromZone).concat(shuffled(common, rng).slice(0, n - fromZone));
+        };
+        return {
+          species, female,
+          adj: pick(def.adj.split(" "), SHARED_ADJ.split(" "), nAdj).map(adjectiveForms),
+          suffixes: pick(def.suf.split(";"), SHARED_SUF.split(";"), nSuf)
+        };
+      });
+    }
+    zones.forEach(z => {
+      z.variants = z.adj.length * z.suffixes.length * MUTATIONS.length;
+      z.combos = z.species.length * z.variants;
+    });
+    return {
+      zones,
+      total: zones.reduce((n, z) => n + z.combos, 0),
+      speciesTotal: zones.reduce((n, z) => n + z.species.length, 0)
+    };
+  }
+
+  function getWorld(seed) {
+    let world = worlds.get(seed);
+    if (!world) worlds.set(seed, world = buildWorld(seed));
+    return world;
+  }
+
+  function fishName(zoneId, pIdx, sIdx, sufIdx, world = W) {
+    const z = world.zones[zoneId];
+    return `${z.species[sIdx]} ${z.adj[pIdx][z.female[sIdx]]} ${z.suffixes[sufIdx]}`;
+  }
+
+  let W = null; // oceano do save ativo
+
 
   const UPGRADE_DEFS = [
     {
@@ -1616,6 +1756,12 @@
     return {
       v: 3,
       saveId: newSaveId(),
+      worldSeed: newWorldSeed(),
+      startedAt: Date.now(), // início deste jogo
+      startedApprox: false, // save anterior ao contador: início estimado
+      completedAt: 0, // momento em que o álbum ficou completo
+      records: [], // jogos já zerados; é a única coisa que sobrevive a "zerar tudo"
+      wiped: [], // saves apagados de propósito: outros aparelhos não os trazem de volta
       actions: 0,
       currency: 0,
       totalEarnedRun: 0,
@@ -1640,6 +1786,7 @@
   }
 
   let state = defaultState();
+  W = getWorld(state.worldSeed);
   let stats = null; // contadores incrementais do bestiário
 
   let logs = [];
@@ -1688,7 +1835,7 @@
       { id: "cat_50000", name: "Biblioteca Viva", desc: "Catalogue 50.000 espécies distintas.", tier: "ouro", req: 50000 },
       { id: "cat_100000", name: "Onisciência Abissal", desc: "Catalogue 100.000 espécies distintas.", tier: "ouro", req: 100000 },
       { id: "cat_200000", name: "Limiar da Totalidade", desc: "Catalogue 200.000 espécies distintas.", tier: "ouro", req: 200000 },
-      { id: "cat_256000", name: "Gênese Completa", desc: "Catalogue todas as 256.000 espécies do oceano.", tier: "ouro", req: 256000 }
+      { id: "cat_256000", name: "Gênese Completa", get desc() { return `Catalogue todas as ${W.total.toLocaleString("pt-BR")} espécies do oceano.`; }, tier: "ouro", get req() { return W.total; } }
     ];
     catMilestones.forEach(c => {
       list.push({
@@ -1696,7 +1843,7 @@
         cat: "bestiario",
         tier: c.tier,
         name: c.name,
-        desc: c.desc,
+        get desc() { return c.desc; },
         check: (ctx) => ctx.discoveredCount >= c.req
       });
     });
@@ -1707,16 +1854,16 @@
         cat: "estrato",
         tier: z.id < 4 ? "bronze" : (z.id < 8 ? "prata" : "ouro"),
         name: `Reconhecimento: ${z.name}`,
-        desc: `Catalogue pelo menos 10% das espécies de ${z.name} (2.560 espécies).`,
-        check: (ctx) => (ctx.discoveredByZone[z.id] || 0) >= Math.ceil(COMBINATIONS_PER_ZONE * 0.10)
+        get desc() { return `Catalogue pelo menos 10% das espécies de ${z.name} (${Math.ceil(W.zones[z.id].combos * 0.10).toLocaleString("pt-BR")} espécies).`; },
+        check: (ctx) => (ctx.discoveredByZone[z.id] || 0) >= Math.ceil(W.zones[z.id].combos * 0.10)
       });
       list.push({
         id: `zone_100_${z.id}`,
         cat: "estrato",
         tier: "ouro",
         name: `Soberano: ${z.name}`,
-        desc: `Catalogue 100% das 25.600 espécies de ${z.name}.`,
-        check: (ctx) => (ctx.discoveredByZone[z.id] || 0) >= COMBINATIONS_PER_ZONE
+        get desc() { return `Catalogue 100% das ${W.zones[z.id].combos.toLocaleString("pt-BR")} espécies de ${z.name}.`; },
+        check: (ctx) => (ctx.discoveredByZone[z.id] || 0) >= W.zones[z.id].combos
       });
     });
 
@@ -1915,6 +2062,40 @@
   function rebuildStats() {
     stats = emptyStats();
     for (const key in state.bestiary) addEntryToStats(key, state.bestiary[key]);
+    // álbum completado por união entre aparelhos, ou save anterior ao contador
+    if (!state.completedAt && stats.speciesCount >= W.speciesTotal) completeGame(albumFinishedAt(state));
+  }
+
+  // ---------- tempo de jogo ----------
+  // "Zerar" o jogo = completar o álbum. O relógio corre desde o início, inclusive com o jogo fechado.
+  let celebrate = false;
+
+  function joinRecords(a, b) {
+    const byStart = new Map();
+    for (const r of (a || []).concat(b || [])) {
+      const old = byStart.get(r.start);
+      if (!old || r.end < old.end) byStart.set(r.start, r);
+    }
+    return Array.from(byStart.values()).sort((x, y) => x.end - y.end).slice(-20);
+  }
+
+  // Momento em que entrou a última criatura que faltava, deduzido do bestiário.
+  function albumFinishedAt(st) {
+    const first = {};
+    for (const key in st.bestiary) {
+      const id = speciesKeyOf(key), t = Date.parse(st.bestiary[key].discoveredAt) || 0;
+      if (t && (!first[id] || t < first[id])) first[id] = t;
+    }
+    return Object.values(first).reduce((max, t) => Math.max(max, t), 0);
+  }
+
+  function completeGame(when) {
+    state.completedAt = Math.max(state.startedAt, when || Date.now());
+    state.records = joinRecords(state.records, [{ start: state.startedAt, end: state.completedAt }]);
+  }
+
+  function elapsedGameSeconds() {
+    return Math.max(0, ((state.completedAt || Date.now()) - state.startedAt) / 1000);
   }
 
   // Único ponto que grava uma captura no bestiário (online e offline).
@@ -1940,6 +2121,10 @@
         seed: fish.seed
       };
       addEntryToStats(fish.key, entry);
+      if (!state.completedAt && stats.speciesCount >= W.speciesTotal) {
+        completeGame(Date.parse(iso));
+        celebrate = true;
+      }
       progressContracts(fish, isNew);
       return { entry, isNew };
     }
@@ -2100,7 +2285,7 @@
 
   function getZoneMilestoneMultiplier(zoneId, discoveredByZone) {
     const found = discoveredByZone[zoneId] || 0;
-    const ratio = found / COMBINATIONS_PER_ZONE;
+    const ratio = found / W.zones[zoneId].combos;
     let bonus = 0;
     ZONE_MILESTONES.forEach(m => {
       if (ratio >= m.pct) bonus += m.bonus;
@@ -2150,9 +2335,10 @@
   }
 
   function rollCombinationIndices(zoneId, rngFn) {
-    const pIdx = Math.floor(rngFn() * PREFIXES.length);
-    const sIdx = Math.floor(rngFn() * SPECIES_BY_ZONE[zoneId].length);
-    const sufIdx = Math.floor(rngFn() * SUFFIXES.length);
+    const pool = W.zones[zoneId];
+    const pIdx = Math.floor(rngFn() * pool.adj.length);
+    const sIdx = Math.floor(rngFn() * pool.species.length);
+    const sufIdx = Math.floor(rngFn() * pool.suffixes.length);
     const weights = ZONE_TRAITS[zoneId].mut;
     let pick = rngFn() * weights.reduce((a, b) => a + b, 0);
     let mIdx = 0;
@@ -2189,12 +2375,9 @@
     }
 
     const { pIdx, sIdx, sufIdx, mIdx, key: speciesKey } = combo;
-    const prefix = PREFIXES[pIdx];
-    const baseSpecies = SPECIES_BY_ZONE[zoneId][sIdx];
-    const suffix = SUFFIXES[sufIdx];
     const mutation = MUTATIONS[mIdx];
 
-    const fullName = `${baseSpecies} ${prefix} ${suffix}`;
+    const fullName = fishName(zoneId, pIdx, sIdx, sufIdx);
     const floorDepth = Math.max(zone.min + 1, Math.min(zone.max, getMaxAllowedDepth()));
     const depth = Math.floor(zone.min + rngFn() * (floorDepth - zone.min));
 
@@ -2232,15 +2415,46 @@
     ["squid", /^Lula/],
     ["octopus", /^Polvo/],
     ["jelly", /(Medusa)/],
-    ["eel", /(Enguia|Serpente|Moreia)/],
+    ["eel", /^(Enguia|Serpente|Moreia)/],
     ["trilobite", /^Trilobita/],
-    ["shell", /^(Amonite|Nautilo)/],
+    ["shell", /^(Amonite|Nautilo|Náutilo)/],
     ["crust", /^(Caranguejo|Camarão|Isópode|Anfípode|Aranha|Escorpião|Artrópode)/],
     ["star", /^(Estrela|Ofiúro|Crinoide|Lírio|Ouriço)/],
-    ["worm", /^(Vermes|Poliqueta|Nematóide|Sanguessuga|Pepino)/],
+    ["worm", /^(Verme|Poliqueta|Nematóide|Sanguessuga|Pepino)/],
     ["colony", /^(Sifonóforo|Anêmona|Esponja|Hidra)/],
     ["shark", /^(Tubarão|Quimera|Leviatã|Dragão-de)/]
   ];
+
+  // Desenho de cada animal: a primeira palavra do nome decide. Sem regra, o peixe é um dos quatro modelos genéricos.
+  const PAINTER_RULES = [
+    [/^Peixe-Leão/, "lion"], [/^(Tamboril|Peixe-(Pescador|Anzol|Gancho|Diabo|Sapo))/, "angler"],
+    [/^Peixe-(Pedra|Escorpião|Mão|Rocha|Granito|Basalto|Ardósia|Carvão|Lixa|Placa)/, "stone"],
+    [/^Peixe-Agulha/, "needle"], [/^Peixe-(Flauta|Trombeta)/, "trumpet"], [/^Peixe-Voador/, "flying"],
+    [/^Peixe-Balão/, "puffer"], [/^Peixe-Cofre/, "box"], [/^Peixe-Anjo/, "angel"], [/^Peixe-(Borboleta|Folha)/, "butterfly"],
+    [/^Peixe-(Palhaço|Arlequim)/, "clown"], [/^Peixe-Zebra/, "zebra"], [/^Peixe-Cirurgião/, "surgeon"],
+    [/^Peixe-Papagaio/, "parrot"], [/^Peixe-Porco/, "trigger"],
+    [/^Peixe-(Couraçado|Elmo|Escudo|Tanque|Rinoceronte|Tatu|Touro|Osso|Chumbo|Ferro|Tungstênio|Bola-de-Chumbo|Bigorna|Martelo)/, "armor"],
+    [/^Peixe-(Machado|Espelho|Luneta)/, "hatchet"], [/^Peixe-(Lanterna|Pérola|Cabeça-Transparente|Boca-de-Cerda|Serra)/, "lantern"],
+    [/^Peixe-(Víbora|Dente-de-Sabre|Sabre|Dragão)/, "viper"], [/^Peixe-(Ogro|Caveira|Engolidor|Boca-Larga)/, "fang"],
+    [/^Peixe-Lobo/, "wolf"], [/^Peixe-Barril/, "barrel"], [/^Peixe-Baleia/, "whale"],
+    [/^Peixe-(Granadeiro|Rato|Cauda-de-Rato)/, "ratail"], [/^Peixe-(Brótula|Cusk|Lagarto|Pulmonado)/, "cusk"],
+    [/^Peixe-(Tripé|Aranha)/, "tripod"], [/^Peixe-(Caracol|Girino|Gelatina|Nuvem)/, "tadpole"],
+    [/^Peixe-Vela/, "sail"], [/^Peixe-(Lua|Sol)/, "sunfish"], [/^Peixe-(Remo|Fita|Enguia)/, "eel"],
+    [/^Peixe-(Sapato|Panqueca|Achatado)/, "flat"], [/^(Linguado|Solha)/, "flat"],
+    [/^Sardinha/, "sardine"], [/^Anchova/, "anchovy"], [/^Cavala/, "mackerel"], [/^Robalo/, "bass"],
+    [/^Garoupa/, "grouper"], [/^Pargo/, "snapper"], [/^Merluza/, "hake"], [/^Bacalhau/, "cod"], [/^Celacanto/, "coelacanth"],
+    [/^Tubarão-Martelo/, "hammer"], [/^Quimera/, "chimera"], [/^Camarão/, "shrimp"], [/^Ouriço/, "urchin"],
+    [/^Anêmona/, "anemone"], [/^Pepino/, "cucumber"], [/^Isópode/, "isopod"], [/^Anfípode/, "shrimp"], [/^Brótula/, "cusk"]
+  ];
+  const GENERIC_FISH = ["gen_torp", "gen_oval", "gen_deep", "gen_long"];
+
+  function getPainter(name) {
+    const species = String(name || "").split(" ")[0];
+    const hit = PAINTER_RULES.find(([re]) => re.test(species));
+    if (hit) return hit[1];
+    const family = getBodyFamily(name);
+    return family === "fish" ? GENERIC_FISH[hashString(species) % GENERIC_FISH.length] : family;
+  }
 
   function getBodyFamily(name) {
     const species = String(name || "").split(" ")[0];
@@ -2445,6 +2659,249 @@
     }
   };
 
+  // ---------- peixes e outros animais reconhecíveis ----------
+  const SWIM_BASE = { len: 86, h: 18, skew: 0.85, pow: 0.7, belly: 1, tail: "fork", tl: 22, sp: 13, d0: 0.3, d1: 0.62, df: 11, a0: 0.42, a1: 0.66, eye: 3, gape: 0.88, pect: 1, gill: 1 };
+
+  // Peixe de perfil: o corpo é uma curva de altura variável; barbatanas, listras e dentes saem dela.
+  function swim(r, k, spec) {
+    const s = Object.assign({}, SWIM_BASE, spec);
+    if (s.rnd) { // modelos genéricos: um padrão sorteado
+      const pick = Math.floor(r() * 4);
+      if (pick === 0) s.lines = [-0.35, 0, 0.35];
+      else if (pick === 1) s.bands = [0.3, 0.45, 0.6, 0.75];
+      else if (pick === 2) s.spots = 9;
+    }
+    const j = () => 0.94 + r() * 0.12;
+    const len = s.len * j(), h = s.h * j();
+    const cx = 108 + (s.dx || 0), nose = cx + len / 2, tail = cx - len / 2;
+    const X = t => tail + t * len;
+    const half = t => {
+      const u = Math.min(1, Math.max(0, t));
+      return h * Math.pow(Math.sin(Math.PI * Math.pow(u, s.skew)), s.pow);
+    };
+    const Y = (t, side, m = 1) => 70 + side * half(t) * (side > 0 ? s.belly : 1) * m;
+    const P = (x, y) => `${f1(x)} ${f1(y)}`;
+    const ctx = { r, k, X, half, Y, P, nose, tail, h, len };
+    let o = "";
+
+    const tl = s.tl * j(), sp = s.sp;
+    if (s.tail === "fork") o += k.shape(`M${P(tail + 2, 70)} L${P(tail - tl, 70 - sp)} L${P(tail - tl * 0.55, 70)} L${P(tail - tl, 70 + sp)} Z`);
+    else if (s.tail === "lunate") o += k.shape(`M${P(tail + 2, 70)} Q${P(tail - tl * 0.3, 70 - sp * 0.5)} ${P(tail - tl, 70 - sp * 1.3)} Q${P(tail - tl * 0.6, 70)} ${P(tail - tl, 70 + sp * 1.3)} Q${P(tail - tl * 0.3, 70 + sp * 0.5)} ${P(tail + 2, 70)} Z`);
+    else if (s.tail === "fan") o += k.shape(`M${P(tail + 2, 70)} Q${P(tail - tl * 0.5, 70 - sp)} ${P(tail - tl, 70 - sp * 0.8)} Q${P(tail - tl * 0.8, 70)} ${P(tail - tl, 70 + sp * 0.8)} Q${P(tail - tl * 0.5, 70 + sp)} ${P(tail + 2, 70)} Z`);
+    if (s.whip) o += k.path(`M${P(tail + 4, 70)} Q${P(tail - s.whip * 0.5, 76)} ${P(tail - s.whip, 68)}`);
+
+    const fin = (t0, t1, ht, side, kind) => {
+      if (!(ht > 0)) return "";
+      if (kind === "long") {
+        const pts = [];
+        for (let i = 0; i <= 12; i++) {
+          const t = t0 + (t1 - t0) * i / 12;
+          pts.push(P(X(t), Y(t, side) + side * ht * (0.6 + 0.4 * Math.abs(Math.sin(i * 1.7)))));
+        }
+        return k.shape(`M${P(X(t0), Y(t0, side))} L${pts.join(" L")} L${P(X(t1), Y(t1, side))} Z`);
+      }
+      const tp = t0 + (t1 - t0) * 0.3;
+      return k.shape(`M${P(X(t0), Y(t0, side))} L${P(X(tp) - 3, Y(tp, side) + side * ht)} L${P(X(t1), Y(t1, side))} Z`);
+    };
+    if (s.df !== 0) o += fin(s.d0, s.d1, s.df, -1, s.dkind);
+    (s.dextra || []).forEach(([t0, t1, ht, kind]) => { o += fin(t0, t1, ht, -1, kind); });
+    const af = s.af === undefined ? s.df * 0.6 : s.af;
+    if (af !== 0) o += fin(s.a0, s.a1, af, 1, s.akind);
+    (s.aextra || []).forEach(([t0, t1, ht, kind]) => { o += fin(t0, t1, ht, 1, kind); });
+    if (s.pelvic !== 0) o += k.shape(`M${P(X(0.6), Y(0.6, 1))} L${P(X(0.5), Y(0.5, 1) + 9)} L${P(X(0.45), Y(0.45, 1))} Z`);
+    if (s.snout) o += k.shape(`M${P(nose - 3, 67)} L${P(nose + s.snout, 69)} L${P(nose + s.snout, 71.5)} L${P(nose - 3, 73)} Z`);
+    if (s.beak) o += k.shape(`M${P(nose - 2, 64)} L${P(nose + 6, 70)} L${P(nose - 2, 76)} Z`);
+
+    const top = [], bot = [];
+    for (let i = 0; i <= 28; i++) {
+      const t = i / 28, w = s.noise ? (r() - 0.5) * s.noise : 0;
+      top.push(P(X(t), Y(t, -1) + w));
+      bot.unshift(P(X(t), Y(t, 1) - w));
+    }
+    o += k.shape(`M${top.join(" L")} L${bot.join(" L")} Z`);
+
+    // listras, pintas e marcas
+    (s.bands || []).forEach(t => {
+      o += k.path(`M${P(X(t), Y(t, -1, 0.97))} Q${P(X(t) + 3, 70)} ${P(X(t), Y(t, 1, 0.97))}`, s.bdash);
+      if (s.bw) o += k.path(`M${P(X(t + s.bw), Y(t + s.bw, -1, 0.97))} Q${P(X(t + s.bw) + 3, 70)} ${P(X(t + s.bw), Y(t + s.bw, 1, 0.97))}`, s.bdash);
+    });
+    (s.lines || []).forEach(off => {
+      let d = "";
+      for (let i = 0; i <= 10; i++) { const t = 0.16 + 0.64 * i / 10; d += `${i ? "L" : "M"}${P(X(t), 70 + off * half(t))} `; }
+      o += k.path(d, s.ldash);
+    });
+    for (let i = 0; i < (s.spots || 0); i++) {
+      const from = s.spotFrom || 0.22, to = s.spotTo || 0.78, t = from + (to - from) * (i + r() * 0.5) / Math.max(1, s.spots);
+      o += k.dot(X(t), 70 + (s.spotY === undefined ? -0.1 : s.spotY) * h + (r() - 0.5) * h * 0.5, 1.2 + r() * 0.8);
+    }
+    for (let i = 0; i < (s.photo || 0); i++) {
+      const t = 0.2 + 0.62 * i / s.photo;
+      o += k.dot(X(t), Y(t, 1, 0.68), 1.3);
+    }
+    for (let i = 0; i < (s.finlets || 0); i++) {
+      const t = 0.07 + i * 0.045;
+      o += k.line(X(t), Y(t, -1), X(t) - 4, Y(t, -1) - 5) + k.line(X(t), Y(t, 1), X(t) - 4, Y(t, 1) + 5);
+    }
+    if (s.lat) o += k.path(`M${P(X(0.14), 70)} L${P(X(0.76), 70)}`, "2 3");
+    if (s.barbel) o += k.path(`M${P(X(0.97), Y(0.97, 1, 0.3))} q-2 ${s.barbel * 0.6} -1 ${s.barbel}`);
+    if (s.spike) o += k.shape(`M${P(X(0.2), 69)} L${P(X(0.2) + 9, 65)} L${P(X(0.2) + 4, 71)} Z`);
+
+    if (s.wing) {
+      o += k.shape(`M${P(X(0.74), 67)} Q${P(X(0.5), 70 - h - 36)} ${P(X(0.06), 70 - h - 26)} Q${P(X(0.4), 70 - h - 4)} ${P(X(0.7), 72)} Z`);
+      for (let i = 1; i <= 3; i++) o += k.line(X(0.72), 68, X(0.4 - i * 0.08), 70 - h - 8 - i * 6);
+    } else if (s.pect) {
+      o += k.shape(`M${P(X(0.76), 73)} Q${P(X(0.66), 74)} ${P(X(0.56), 83)} Q${P(X(0.7), 84)} ${P(X(0.79), 77)} Z`);
+    }
+
+    // boca e dentes
+    const gape = s.gape;
+    const ms = [nose - 1, 70.5], me = [X(gape), 70 + half(gape) * 0.3 + (s.mouthDrop || 0)];
+    if (gape > 0) o += k.path(`M${P(ms[0], ms[1])} L${P(me[0], me[1])}`);
+    if (s.fangs) {
+      let d = `M${P(ms[0], ms[1])}`;
+      for (let i = 1; i <= s.fangs; i++) {
+        const f = i / s.fangs;
+        d += ` L${P(ms[0] + (me[0] - ms[0]) * f, ms[1] + (me[1] - ms[1]) * f + (i % 2 ? 4 : 0))}`;
+      }
+      o += k.path(d);
+    }
+    if (s.longfang) o += k.line(nose - 5, 72, nose - 7, 72 + s.longfang) + k.line(nose - 11, 72, nose - 12, 72 + s.longfang * 0.8);
+    if (s.gill) o += k.path(`M${P(X(0.78), Y(0.78, -1, 0.6))} Q${P(X(0.73), 70)} ${P(X(0.78), Y(0.78, 1, 0.6))}`);
+    if (!s.noeye) o += k.eye(X(0.86), Y(0.86, -1, 0.35), s.eye * j());
+    if (s.extra) o += s.extra(ctx);
+    return o;
+  }
+
+  const SWIM_SPECS = {
+    gen_torp: { len: 96, h: 14, tail: "lunate", dextra: [[0.12, 0.22, 6]], rnd: 1 },
+    gen_oval: { len: 80, h: 19, tail: "fork", d0: 0.28, d1: 0.64, df: 13, rnd: 1 },
+    gen_deep: { len: 66, h: 26, pow: 0.6, skew: 0.9, tail: "fan", tl: 16, d0: 0.2, d1: 0.7, df: 14, a0: 0.4, a1: 0.7, rnd: 1 },
+    gen_long: { len: 108, h: 10, pow: 0.55, tail: "fan", tl: 16, sp: 9, d0: 0.25, d1: 0.85, df: 6, dkind: "long", rnd: 1 },
+    sardine: { len: 94, h: 13, skew: 0.8, pow: 0.65, tl: 22, sp: 16, d0: 0.4, d1: 0.56, df: 8, a0: 0.62, a1: 0.7, af: 4, lines: [-0.15, 0.1], spots: 7, spotFrom: 0.3, spotTo: 0.8, spotY: -0.4, lat: 1, eye: 3.4 },
+    anchovy: { len: 90, h: 11, skew: 0.8, pow: 0.6, tl: 20, sp: 14, d0: 0.42, d1: 0.56, df: 7, a0: 0.55, a1: 0.7, af: 5, lines: [0.05], gape: 0.74, snout: 4 },
+    mackerel: { len: 102, h: 14, skew: 0.8, pow: 0.6, tail: "lunate", tl: 26, sp: 17, d0: 0.4, d1: 0.56, df: 11, dextra: [[0.2, 0.3, 6]], a0: 0.2, a1: 0.3, af: 5, finlets: 5, lines: [-0.7, -0.5, -0.3], ldash: "3 2" },
+    bass: { len: 90, h: 17, tl: 20, sp: 14, d0: 0.34, d1: 0.54, df: 13, dextra: [[0.54, 0.66, 7]], a0: 0.3, a1: 0.42, af: 7, lines: [0], ldash: "3 3", gape: 0.84 },
+    grouper: { len: 84, h: 22, pow: 0.75, tail: "fan", tl: 20, sp: 15, d0: 0.18, d1: 0.7, df: 10, dkind: "long", a0: 0.22, a1: 0.5, af: 8, gape: 0.7, spots: 9, spotY: 0, fangs: 4 },
+    snapper: { len: 80, h: 22, skew: 0.9, pow: 0.65, tl: 20, sp: 15, d0: 0.2, d1: 0.68, df: 12, dkind: "long", a0: 0.4, a1: 0.58, af: 8, lines: [-0.4, -0.1, 0.2], ldash: "4 2", gape: 0.8 },
+    hake: { len: 104, h: 12, pow: 0.6, tail: "fan", tl: 14, sp: 9, d0: 0.22, d1: 0.4, df: 8, dextra: [[0.43, 0.92, 5, "long"]], a0: 0.5, a1: 0.92, af: 5, akind: "long", gape: 0.84 },
+    cod: { len: 94, h: 18, pow: 0.7, tail: "fan", tl: 14, sp: 12, d0: 0.18, d1: 0.34, df: 9, dextra: [[0.38, 0.56, 9], [0.6, 0.8, 8]], a0: 0.4, a1: 0.56, af: 8, aextra: [[0.6, 0.8, 7]], barbel: 9, spots: 10, spotY: -0.2, gape: 0.8 },
+    coelacanth: { len: 92, h: 21, pow: 0.75, tail: "fan", tl: 24, sp: 16, d0: 0.34, d1: 0.5, df: 12, dextra: [[0.1, 0.22, 8]], a0: 0.14, a1: 0.26, af: 7, spots: 14, spotY: -0.2, pect: 0, gape: 0.8,
+      extra: c => [[0.66, 82, 12], [0.4, 84, 10], [0.2, 80, 9]].map(([t, y, w]) => c.k.shape(`M${c.P(c.X(t), y - 5)} Q${c.P(c.X(t) - w, y + 6)} ${c.P(c.X(t) - w * 1.4, y + 18)} Q${c.P(c.X(t) + 2, y + 12)} ${c.P(c.X(t) + 5, y - 5)} Z`)).join("") },
+    needle: { len: 96, h: 6, skew: 0.9, pow: 0.55, tl: 16, sp: 9, d0: 0.6, d1: 0.74, df: 7, a0: 0.6, a1: 0.74, af: 6, snout: 32, gape: 0, lines: [0], eye: 2.6, pect: 0 },
+    trumpet: { len: 84, h: 8, skew: 0.9, pow: 0.55, tail: "fan", tl: 14, sp: 6, whip: 16, d0: 0.5, d1: 0.7, df: 7, a0: 0.5, a1: 0.7, af: 6, snout: 34, gape: 0, bands: [0.3, 0.45, 0.6], eye: 2.6, pect: 0 },
+    flying: { len: 80, h: 12, tl: 20, sp: 22, d0: 0.5, d1: 0.6, df: 6, a0: 0.5, a1: 0.58, af: 4, wing: 1, lat: 1, eye: 2.8 },
+    puffer: { len: 58, h: 27, pow: 0.5, skew: 1, tail: "fan", tl: 12, sp: 9, d0: 0.1, d1: 0.22, df: 8, a0: 0.1, a1: 0.22, af: 8, gape: 0.96, eye: 4, spots: 10, spotY: -0.3,
+      extra: c => { let o = ""; for (let i = 0; i < 16; i++) { const t = 0.12 + i * 0.05; o += c.k.line(c.X(t), c.Y(t, -1), c.X(t) - 1, c.Y(t, -1) - 7) + c.k.line(c.X(t), c.Y(t, 1), c.X(t) - 1, c.Y(t, 1) + 7); } return o; } },
+    box: { len: 62, h: 22, pow: 0.14, skew: 1, tail: "fan", tl: 14, sp: 8, d0: 0.62, d1: 0.76, df: 8, a0: 0.62, a1: 0.76, af: 8, bands: [0.3, 0.45, 0.6, 0.75], bdash: "1 3", lines: [-0.5, 0, 0.5], ldash: "1 3", gape: 0.95, gill: 0 },
+    angel: { len: 58, h: 28, pow: 0.55, skew: 1, tail: "fan", tl: 14, sp: 14, d0: 0.16, d1: 0.5, df: 24, a0: 0.28, a1: 0.62, af: 22, bands: [0.4, 0.55], gape: 0.94 },
+    butterfly: { len: 58, h: 26, pow: 0.55, skew: 1, tail: "fan", tl: 12, sp: 12, d0: 0.2, d1: 0.78, df: 10, dkind: "long", a0: 0.3, a1: 0.7, af: 7, bands: [0.78, 0.45], lines: [-0.3, 0.2], ldash: "1 3", snout: 8, gape: 0 },
+    clown: { len: 58, h: 20, pow: 0.6, skew: 0.95, tail: "fan", tl: 14, sp: 11, d0: 0.25, d1: 0.7, df: 10, bands: [0.3, 0.52, 0.76], bw: 0.045, gape: 0.94 },
+    zebra: { len: 78, h: 17, tl: 20, sp: 14, d0: 0.3, d1: 0.7, df: 12, dkind: "long", bands: [0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68, 0.76], gape: 0.92 },
+    surgeon: { len: 72, h: 24, pow: 0.6, skew: 0.95, tail: "lunate", tl: 20, sp: 18, d0: 0.2, d1: 0.82, df: 9, dkind: "long", a0: 0.35, a1: 0.82, af: 7, akind: "long", lines: [-0.3], spike: 1, gape: 0.92 },
+    parrot: { len: 82, h: 22, pow: 0.7, skew: 0.9, tail: "fan", tl: 18, sp: 14, d0: 0.2, d1: 0.76, df: 10, dkind: "long", a0: 0.4, a1: 0.76, af: 7, beak: 1, lines: [-0.45, 0.2], bands: [0.3, 0.46, 0.62], bdash: "1 3", gape: 0 },
+    trigger: { len: 72, h: 23, pow: 0.65, tail: "fan", tl: 16, sp: 13, d0: 0.4, d1: 0.5, df: 16, dextra: [[0.52, 0.8, 9, "long"]], a0: 0.5, a1: 0.8, af: 9, akind: "long", lines: [-0.3, 0.2], ldash: "3 3", gape: 0.94 },
+    armor: { len: 74, h: 22, pow: 0.62, tail: "fan", tl: 16, sp: 12, d0: 0.4, d1: 0.5, df: 14, dextra: [[0.52, 0.78, 8, "long"]], a0: 0.5, a1: 0.78, af: 8, akind: "long", bands: [0.28, 0.4, 0.52, 0.64, 0.76], bdash: "1 3", lines: [-0.5, -0.15, 0.2, 0.55], ldash: "1 3", spike: 1, gape: 0.92 },
+    hatchet: { len: 56, h: 17, belly: 1.6, skew: 1.35, pow: 0.7, tl: 16, sp: 10, d0: 0.42, d1: 0.56, df: 8, a0: 0.45, a1: 0.6, af: 5, photo: 10, eye: 5, gape: 0.78 },
+    lantern: { len: 88, h: 15, pow: 0.65, tl: 18, sp: 11, d0: 0.38, d1: 0.54, df: 9, a0: 0.52, a1: 0.62, af: 4, photo: 12, eye: 4.6, gape: 0.86 },
+    viper: { len: 102, h: 13, skew: 0.85, pow: 0.6, tl: 14, sp: 8, d0: 0.46, d1: 0.58, df: 18, a0: 0.55, a1: 0.66, af: 5, gape: 0.78, fangs: 5, longfang: 14, photo: 8, eye: 3.6 },
+    fang: { len: 72, h: 22, skew: 0.9, pow: 0.75, tail: "fan", tl: 16, sp: 12, d0: 0.3, d1: 0.58, df: 10, a0: 0.4, a1: 0.6, af: 6, gape: 0.62, fangs: 6, longfang: 10, eye: 3.6 },
+    wolf: { len: 98, h: 17, pow: 0.65, tail: "fan", tl: 16, sp: 12, d0: 0.2, d1: 0.86, df: 8, dkind: "long", a0: 0.35, a1: 0.8, af: 6, akind: "long", gape: 0.78, fangs: 5, bands: [0.35, 0.5, 0.65], bdash: "4 3" },
+    barrel: { len: 58, h: 24, pow: 0.6, tl: 14, sp: 12, d0: 0.4, d1: 0.58, df: 10, a0: 0.45, a1: 0.62, af: 6, photo: 6, eye: 6, gape: 0.88 },
+    whale: { len: 86, h: 25, skew: 0.9, pow: 0.6, tail: "lunate", tl: 20, sp: 14, d0: 0.5, d1: 0.62, df: 9, a0: 0.5, a1: 0.6, af: 5, gape: 0.7, eye: 2.4, lines: [0.2], ldash: "3 3" },
+    ratail: { len: 108, h: 17, skew: 2.4, pow: 0.7, tail: "none", whip: 30, d0: 0.5, d1: 0.7, df: 15, dextra: [[0.08, 0.46, 4, "long"]], a0: 0.04, a1: 0.62, af: 5, akind: "long", eye: 5.4, gape: 0.88, barbel: 5 },
+    cusk: { len: 102, h: 11, skew: 0.9, pow: 0.55, tail: "fan", tl: 10, sp: 6, d0: 0.1, d1: 0.9, df: 5, dkind: "long", a0: 0.1, a1: 0.84, af: 5, akind: "long", barbel: 5, gape: 0.88, eye: 3 },
+    tripod: { len: 72, h: 13, dx: -2, tail: "fan", tl: 16, sp: 9, d0: 0.4, d1: 0.6, df: 9, a0: 0.4, a1: 0.5, af: 3, gape: 0.88,
+      extra: c => [[0.7, 112, 14], [0.52, 118, -6], [0.05, 116, -14]].map(([t, y, dx]) => c.k.path(`M${c.P(c.X(t), c.Y(t, 1))} L${c.P(c.X(t) + dx, y)}`) + c.k.dot(c.X(t) + dx, y, 1.6)).join("") },
+    tadpole: { len: 76, h: 22, skew: 1.7, pow: 0.85, tail: "fan", tl: 26, sp: 12, d0: 0.08, d1: 0.6, df: 7, dkind: "long", a0: 0.08, a1: 0.56, af: 6, akind: "long", eye: 4, gape: 0.92 },
+    sail: { len: 94, h: 14, tail: "lunate", tl: 22, sp: 16, d0: 0.26, d1: 0.8, df: 36, a0: 0.5, a1: 0.6, af: 5, snout: 14, bands: [0.35, 0.48, 0.61], bdash: "3 3", gape: 0 },
+    sunfish: { len: 72, h: 33, skew: 1, pow: 0.6, tail: "fan", tl: 8, sp: 26, d0: 0.04, d1: 0.4, df: 32, a0: 0.04, a1: 0.4, af: 30, spots: 8, spotY: 0, gape: 0.96, eye: 3 },
+    stone: { len: 70, h: 20, noise: 7, pow: 0.65, tail: "fan", tl: 14, sp: 11, d0: 0.14, d1: 0.86, df: 0, spots: 10, spotY: 0, gape: 0.8, mouthDrop: 4, eye: 2.8,
+      extra: c => { let o = ""; for (let i = 0; i < 9; i++) { const t = 0.16 + i * 0.08; o += c.k.line(c.X(t), c.Y(t, -1), c.X(t) - 3, c.Y(t, -1) - 10 - c.r() * 4); } return o; } },
+    flat: { len: 88, h: 21, skew: 0.95, pow: 0.55, tail: "fan", tl: 14, sp: 10, d0: 0.08, d1: 0.9, df: 6, dkind: "long", a0: 0.08, a1: 0.9, af: 6, akind: "long", spots: 8, spotY: 0, pect: 0, gill: 0, noeye: 1, gape: 0.94,
+      extra: c => c.k.eye(c.X(0.86), c.Y(0.86, -1, 0.3), 2.8) + c.k.eye(c.X(0.79), c.Y(0.79, -1, 0.55), 2.6) },
+    angler: { len: 72, h: 30, skew: 0.85, pow: 0.8, tail: "fan", tl: 14, sp: 10, d0: 0.18, d1: 0.46, df: 11, a0: 0.2, a1: 0.44, af: 8, gape: 0.5, mouthDrop: 8, fangs: 9, eye: 3, noeye: 0, 
+      extra: c => { const y0 = c.Y(0.9, -1), x0 = c.X(0.9); return c.k.path(`M${c.P(x0, y0)} Q${c.P(x0 + 10, y0 - 40)} ${c.P(x0 + 26, y0 - 22)}`) + c.k.circle(x0 + 28, y0 - 20, 3.6) + c.k.dot(x0 + 28, y0 - 20, 1.4); } },
+    lion: { len: 66, h: 17, pow: 0.75, skew: 0.9, tail: "fan", tl: 18, sp: 14, df: 0, af: 0, pelvic: 0, pect: 0, gape: 0.9, bands: [0.28, 0.36, 0.44, 0.52, 0.6, 0.68, 0.76],
+      extra: c => {
+        let o = "", tips = [];
+        for (let i = 0; i < 12; i++) { const t = 0.2 + i * 0.04, bx = c.X(t), by = c.Y(t, -1), tx = bx - 14 + (i - 5.5) * 3, ty = by - 38 + Math.abs(i - 5.5) * 2.2; o += c.k.line(bx, by, tx, ty); tips.push(c.P(tx, ty)); }
+        o += c.k.path("M" + tips.join(" L"), "2 3");
+        tips = [];
+        for (let i = 0; i < 10; i++) { const a = (96 + i * 8.5) * Math.PI / 180, L = 40 + Math.sin(i * 0.9) * 5, bx = c.X(0.72), by = 74, tx = bx + Math.cos(a) * L, ty = by + Math.sin(a) * L; o += c.k.line(bx, by, tx, ty); tips.push(c.P(tx, ty)); }
+        o += c.k.path("M" + tips.join(" L"), "2 3");
+        for (let i = 0; i < 3; i++) o += c.k.line(c.X(0.46 + i * 0.05), c.Y(0.5, 1), c.X(0.44 + i * 0.05) - 2, c.Y(0.5, 1) + 12);
+        return o + c.k.line(c.X(0.88), c.Y(0.88, -1), c.X(0.86), c.Y(0.88, -1) - 8) + c.k.line(c.X(0.82), c.Y(0.82, -1), c.X(0.79), c.Y(0.82, -1) - 8);
+      } }
+  };
+  Object.keys(SWIM_SPECS).forEach(name => { BODY_PAINTERS[name] = (r, k) => swim(r, k, SWIM_SPECS[name]); });
+  BODY_PAINTERS.chimera = (r, k) => swim(r, k, { len: 100, h: 20, skew: 2, pow: 0.8, tail: "none", whip: 36, d0: 0.5, d1: 0.7, df: 20, dextra: [[0.1, 0.5, 4, "long"]], a0: 0.1, a1: 0.4, af: 4, eye: 5.2, gape: 0.9, pect: 0,
+    extra: c => c.k.shape(`M${c.P(c.X(0.7), 76)} Q${c.P(c.X(0.55), 80)} ${c.P(c.X(0.36), 104)} Q${c.P(c.X(0.66), 96)} ${c.P(c.X(0.78), 80)} Z`) });
+  BODY_PAINTERS.hammer = (r, k) => {
+    const len = 112 + r() * 14, nose = 106 + len / 2, tail = 106 - len / 2;
+    let o = k.shape(`M${f1(tail + 6)} 72 L${f1(tail - 20)} ${f1(40 - r() * 6)} Q${f1(tail - 6)} 72 ${f1(tail - 14)} 90 Z`);
+    o += k.shape(`M104 56 L90 30 L88 56 Z`) + k.shape(`M124 86 L98 106 L112 86 Z`);
+    o += k.shape(`M${f1(nose - 12)} 70 C${f1(nose - 30)} 52 ${f1(tail + 40)} 52 ${f1(tail)} 72 C${f1(tail + 40)} 90 ${f1(nose - 30)} 90 ${f1(nose - 12)} 70 Z`);
+    o += k.shape(`M${f1(nose - 18)} 48 L${f1(nose - 4)} 46 Q${f1(nose + 2)} 70 ${f1(nose - 4)} 94 L${f1(nose - 18)} 92 Q${f1(nose - 12)} 70 ${f1(nose - 18)} 48 Z`);
+    for (let i = 0; i < 4; i++) o += k.line(nose - 44 - i * 6, 64, nose - 47 - i * 6, 78);
+    return o + k.eye(nose - 8, 50, 2.6) + k.eye(nose - 8, 90, 2.6);
+  };
+  BODY_PAINTERS.shrimp = (r, k) => {
+    let o = "";
+    const seg = [];
+    for (let i = 0; i < 6; i++) seg.push([140 - i * 17, 58 + i * i * 1.7 + i * 2, 15 - i * 1.4]);
+    const [tx, ty] = [seg[5][0] - 16, seg[5][1] + 12];
+    o += k.shape(`M${f1(tx + 10)} ${f1(ty - 6)} L${f1(tx - 6)} ${f1(ty - 20)} L${f1(tx - 4)} ${f1(ty - 4)} L${f1(tx - 12)} ${f1(ty + 6)} L${f1(tx + 2)} ${f1(ty + 4)} Z`);
+    seg.slice().reverse().forEach(([x, y, rad], i) => {
+      o += k.circle(x, y, rad);
+      if (i < 5) o += k.path(`M${f1(x - 2)} ${f1(y + rad)} l-3 9`) + k.path(`M${f1(x + 3)} ${f1(y + rad)} l1 9`);
+    });
+    o += k.shape("M140 44 Q160 40 172 58 L176 64 Q160 72 142 70 Z");
+    o += k.path("M172 52 L186 42 L190 50") + k.path("M170 48 Q196 22 214 36") + k.path("M172 56 Q198 44 214 56");
+    for (let i = 0; i < 4; i++) o += k.path(`M${f1(150 + i * 5)} 70 l${f1(6 + i)} 12`);
+    return o + k.eye(164, 52, 3.2);
+  };
+  BODY_PAINTERS.urchin = (r, k) => {
+    let o = "";
+    const n = 30;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, rad = 26 + (i % 2 ? 12 : 20) + r() * 4;
+      o += k.line(110 + Math.cos(a) * 24, 70 + Math.sin(a) * 24, 110 + Math.cos(a) * rad, 70 + Math.sin(a) * rad);
+    }
+    o += k.circle(110, 70, 27) + k.circle(110, 70, 14, "2 3");
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; o += k.line(110, 70, 110 + Math.cos(a) * 26, 70 + Math.sin(a) * 26); }
+    return o;
+  };
+  BODY_PAINTERS.anemone = (r, k) => {
+    let o = "";
+    const n = 20;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1), x0 = 84 + t * 52, sway = (t - 0.5) * 70 + (r() - 0.5) * 14, up = 40 + (1 - Math.abs(t - 0.5) * 1.2) * 22 + r() * 10;
+      o += k.path(`M${f1(x0)} 82 C${f1(x0 + sway * 0.2)} ${f1(82 - up * 0.5)} ${f1(x0 + sway * 0.8)} ${f1(82 - up * 0.7)} ${f1(x0 + sway)} ${f1(82 - up)}`);
+      o += k.dot(x0 + sway, 82 - up, 1.6);
+    }
+    o += k.shape("M86 80 Q110 90 134 80 L130 112 Q110 118 90 112 Z") + k.shape("M76 118 Q110 108 144 118 L146 126 Q110 134 74 126 Z");
+    o += k.circle(110, 82, 6, "2 2");
+    for (let i = 0; i < 4; i++) o += k.path(`M${f1(94 + i * 9)} 92 q3 10 0 18`, "2 3");
+    return o;
+  };
+  BODY_PAINTERS.cucumber = (r, k) => {
+    let o = "";
+    for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.36; o += k.path(`M158 70 q${f1(18 * Math.cos(a))} ${f1(18 * Math.sin(a))} ${f1(26 * Math.cos(a))} ${f1(26 * Math.sin(a))}`); o += k.dot(158 + 26 * Math.cos(a), 70 + 26 * Math.sin(a), 1.6); }
+    o += k.shape("M54 66 Q60 44 110 44 Q156 44 160 66 Q162 92 112 96 Q58 98 54 66 Z");
+    for (let i = 0; i < 7; i++) { const x = 66 + i * 12; o += k.path(`M${f1(x)} ${f1(56 + Math.abs(i - 3) * 1.5)} Q${f1(x + 3)} 70 ${f1(x)} ${f1(88 - Math.abs(i - 3) * 1.5)}`, "2 3"); }
+    for (let i = 0; i < 12; i++) { const x = 64 + i * 8; o += k.line(x, 47 + Math.abs(i - 5.5) * 0.8, x - 1, 40 + Math.abs(i - 5.5) * 0.6) + k.line(x, 93 - Math.abs(i - 5.5) * 0.8, x - 1, 100); }
+    return o + k.eye(150, 62, 2);
+  };
+  BODY_PAINTERS.isopod = (r, k) => {
+    let o = "";
+    for (let i = 0; i < 7; i++) { const x = 64 + i * 14; o += k.path(`M${f1(x)} 88 l-5 14 l-4 3`) + k.path(`M${f1(x)} 52 l-3 -9`); }
+    o += k.path("M168 64 Q192 48 212 54") + k.path("M168 72 Q196 70 214 82");
+    o += k.shape("M52 70 Q54 44 110 44 Q156 46 166 70 Q156 94 110 96 Q54 96 52 70 Z");
+    for (let i = 0; i < 7; i++) { const x = 66 + i * 13; o += k.path(`M${f1(x)} ${f1(52 - Math.abs(i - 3) * -0.4)} Q${f1(x + 6)} 70 ${f1(x)} ${f1(88)}`); }
+    o += k.path("M146 48 Q154 70 146 92");
+    return o + k.eye(158, 58, 2.6) + k.eye(158, 82, 2.6);
+  };
+
   const PRINT_COLORS = ["#334155", "#047857", "#0369a1", "#4338ca", "#7e22ce", "#be185d", "#b45309", "#b91c1c"];
   let rarityColors = null;
 
@@ -2477,7 +2934,8 @@
     };
 
     const family = getBodyFamily(fish.name);
-    let body = BODY_PAINTERS[family](rand, kit);
+    const painter = getPainter(fish.name);
+    let body = BODY_PAINTERS[painter](rand, kit);
     let extra = "";
     let scale = 1;
     const mutation = fish.silhouette ? 0 : (fish.mutationId || 0);
@@ -2502,7 +2960,7 @@
 
     const style = glow.length && !print ? ` style="filter:${glow.join(" ")}"` : "";
     const transform = scale === 1 ? "" : ` transform="translate(110 70) scale(${scale}) translate(-110 -70)"`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 220 140" data-family="${family}"><g${style}><g${transform}>${body}${extra}</g></g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 220 140" data-family="${family}" data-painter="${painter}"><g${style}><g${transform}>${body}${extra}</g></g></svg>`;
   }
 
   function applyCatch(fish) {
@@ -2585,7 +3043,8 @@
     const samples = Math.min(totalCatches, MAX_OFFLINE_SAMPLES);
     const before = stats.discoveredCount;
     const speciesBefore = stats.speciesCount;
-    const iso = new Date().toISOString();
+    const end = Date.now();
+    const timeOfSample = i => new Date(end - elapsedSeconds * 1000 * (1 - (i + 1) / samples)).toISOString();
     let sampleGain = 0;
     const best = []; // três criaturas distintas mais valiosas
 
@@ -2595,7 +3054,7 @@
       contractsPaused = i < firstToday;
       const fish = generateFish(state.selectedZone);
       sampleGain += fish.value;
-      recordCatch(fish, iso);
+      recordCatch(fish, timeOfSample(i));
       if (best.length < 3 || fish.value > best[best.length - 1].value) {
         const same = best.findIndex(b => speciesKeyOf(b.key) === speciesKeyOf(fish.key));
         if (same === -1) best.push(fish);
@@ -2637,6 +3096,43 @@
 
   function dismissOffline() {
     document.getElementById("offlineBanner").style.display = "none";
+  }
+
+  function updateClock() {
+    const done = !!state.completedAt;
+    const time = formatDuration(elapsedGameSeconds());
+    setText("hudTime", done ? `ZERADO: ${time}` : time);
+    if (!document.getElementById("tab-settings").classList.contains("active")) return;
+    setText("timeElapsed", time);
+    setText("timeStatus", done ? "JOGO ZERADO" : "EM ANDAMENTO");
+    const approx = state.startedApprox ? " (estimado: o save é anterior ao contador)" : "";
+    setText("timeStarted", `Iniciado em ${formatDateTimeBR(new Date(state.startedAt).toISOString())}${approx}` +
+      (done ? ` · zerado em ${formatDateTimeBR(new Date(state.completedAt).toISOString())}` : ""));
+    const since = t => t ? formatDuration(Math.max(0, (t - state.startedAt) / 1000)) : "ainda não";
+    const reached = id => Date.parse(state.achievements[id]) || 0;
+    setHTML(document.getElementById("timeMarks"), [
+      ["Meio álbum (125 criaturas)", reached("alb_125")],
+      ["Última zona alcançada", reached("dep_43000")],
+      ["Fundo absoluto (50.000 m)", reached("dep_50000")],
+      [`Álbum completo (${stats.speciesCount}/${W.speciesTotal})`, state.completedAt]
+    ].map(([label, t]) => `<dt>${label}</dt><dd>${since(t)}</dd>`).join(""));
+    setHTML(document.getElementById("timeRecords"), state.records.length ? `
+      <p class="mono-note">JOGOS ZERADOS</p>
+      <dl class="time-list">${state.records.slice().reverse().map(r =>
+        `<dt>${formatDateTimeBR(new Date(r.end).toISOString())}</dt><dd>${formatDuration((r.end - r.start) / 1000)}</dd>`).join("")}</dl>` : "");
+  }
+
+  function announceCompletion() {
+    if (!celebrate || !loaded) return;
+    celebrate = false;
+    const time = formatDuration(elapsedGameSeconds());
+    notify(`JOGO ZERADO EM ${time}`, "TEMPO");
+    saveGame();
+    askModal("Você zerou a Batisfera!", [
+      `As ${W.speciesTotal} criaturas do álbum foram registradas.`,
+      `Tempo de jogo: ${time}.`,
+      "Você pode continuar pescando ou usar ZERAR TUDO E RECOMEÇAR, em Sistema. O tempo fica no histórico."
+    ], [{ label: "CONTINUAR", value: true, css: "btn-primary" }]);
   }
 
   function formatDuration(sec) {
@@ -2746,7 +3242,7 @@
   };
   const CONTRACT_REWARD_CATCHES = 60; // créditos equivalentes a N capturas
 
-  const familyOfSpecies = (zoneId, sIdx) => getBodyFamily(SPECIES_BY_ZONE[zoneId][sIdx]);
+  const familyOfSpecies = (zoneId, sIdx) => getBodyFamily(W.zones[zoneId].species[sIdx]);
 
   function todayKey() {
     const d = new Date();
@@ -2763,9 +3259,10 @@
     const zone = zones[Math.floor(rng() * zones.length)];
     const c = { type, zone, family: "fish", rarity: 2, mutation: 1, target: 1, progress: 0, paid: false };
     if (type === "family") {
-      const sIdx = Math.floor(rng() * SPECIES_BY_ZONE[zone].length);
+      const names = W.zones[zone].species;
+      const sIdx = Math.floor(rng() * names.length);
       c.family = familyOfSpecies(zone, sIdx);
-      const share = SPECIES_BY_ZONE[zone].filter((_, i) => familyOfSpecies(zone, i) === c.family).length / SPECIES_PER_ZONE;
+      const share = names.filter((_, i) => familyOfSpecies(zone, i) === c.family).length / names.length;
       c.target = Math.max(5, Math.round(250 * share));
     } else if (type === "rarity") {
       c.target = 6 + Math.floor(rng() * 5);
@@ -2874,8 +3371,8 @@
     setText("contractReward", `Cada contrato paga cerca de ${formatNumber(expectedCatchValue() * CONTRACT_REWARD_CATCHES)} créditos. Os três do dia rendem +1 Dado Abissal${state.contracts.bonus ? " (já recebido hoje)" : ""}.`);
   }
 
-  function notify(text) {
-    logs.unshift({ time: new Date().toTimeString().slice(0, 8), name: text, rarity: { css: "r-6" }, isAchievement: true, tierLabel: "CONTRATO" });
+  function notify(text, tierLabel = "CONTRATO") {
+    logs.unshift({ time: new Date().toTimeString().slice(0, 8), name: text, rarity: { css: "r-6" }, isAchievement: true, tierLabel });
     if (logs.length > 45) logs.pop();
     renderLogFeed();
   }
@@ -2909,10 +3406,9 @@
   }
 
   const bitCount = mask => mask.toString(2).replace(/0/g, "").length;
-  const VARIANTS_PER_SPECIES = PREFIXES.length * SUFFIXES.length * MUTATIONS.length;
 
   function albumArt(zoneId, sIdx, sp, w, h) {
-    const name = SPECIES_BY_ZONE[zoneId][sIdx];
+    const name = W.zones[zoneId].species[sIdx];
     const best = sp ? 31 - Math.clz32(sp.rarMask) : 0;
     return buildFishSVG({ name, zoneId, seed: hashString(`album-${zoneId}-${sIdx}`), silhouette: !sp, rarity: RARITIES[best], mutationId: 0 }, w, h);
   }
@@ -2921,7 +3417,8 @@
     const select = document.getElementById("albumZone");
     const zoneId = Number(select.value);
     let zoneFound = 0;
-    const cards = SPECIES_BY_ZONE[zoneId].map((name, sIdx) => {
+    const zone = W.zones[zoneId];
+    const cards = zone.species.map((name, sIdx) => {
       const sp = stats.species[`${zoneId}-${sIdx}`];
       if (sp) zoneFound += 1;
       const best = sp ? RARITIES[31 - Math.clz32(sp.rarMask)] : null;
@@ -2933,13 +3430,13 @@
         </button>`;
     }).join("");
     setHTML(document.getElementById("albumGrid"), cards);
-    setText("albumStats", `${stats.speciesCount} / ${ZONES.length * SPECIES_PER_ZONE} criaturas · ${zoneFound} / ${SPECIES_PER_ZONE} nesta zona`);
+    setText("albumStats", `${stats.speciesCount} / ${W.speciesTotal} criaturas · ${zoneFound} / ${zone.species.length} nesta zona · ${zone.combos.toLocaleString("pt-BR")} variantes possíveis`);
   }
   window.renderAlbum = renderAlbum;
 
   function openSpecies(zoneId, sIdx) {
     const sp = stats.species[`${zoneId}-${sIdx}`];
-    const name = SPECIES_BY_ZONE[zoneId][sIdx];
+    const name = W.zones[zoneId].species[sIdx];
     const node = document.createElement("div");
     node.className = "species-sheet";
     node.innerHTML = `
@@ -2949,7 +3446,7 @@
         <dl>
           <dt>Habitat</dt><dd>${ZONES[zoneId].name}</dd>
           <dt>Capturas</dt><dd>${formatNumber(sp.count)}</dd>
-          <dt>Variantes vistas</dt><dd>${sp.variants.toLocaleString("pt-BR")} de ${VARIANTS_PER_SPECIES.toLocaleString("pt-BR")}</dd>
+          <dt>Variantes vistas</dt><dd>${sp.variants.toLocaleString("pt-BR")} de ${W.zones[zoneId].variants.toLocaleString("pt-BR")}</dd>
           <dt>Maior massa</dt><dd>${formatNumber(sp.maxWeight)} kg</dd>
           <dt>Maior comprimento</dt><dd>${formatNumber(sp.maxLength)} cm</dd>
         </dl>
@@ -3116,6 +3613,8 @@
         const el = document.createElement("button");
         el.className = `btn ${b.css || ""}`;
         el.textContent = b.label;
+        if (b.id) el.id = b.id;
+        el.disabled = !!b.disabled;
         el.onclick = () => close(b.value);
         actions.appendChild(el);
       });
@@ -3211,7 +3710,7 @@
     rows.forEach(row => {
       const z = ZONES[Number(row.dataset.zone)];
       const unlocked = isZoneUnlocked(z);
-      const ratio = stats.discoveredByZone[z.id] / COMBINATIONS_PER_ZONE;
+      const ratio = stats.discoveredByZone[z.id] / W.zones[z.id].combos;
       row.classList.toggle("locked", !unlocked);
       row.classList.toggle("selected", state.selectedZone === z.id);
       row.setAttribute("aria-disabled", String(!unlocked));
@@ -3231,15 +3730,17 @@
 
     const zone = ZONES[state.selectedZone];
     const found = stats.discoveredByZone[zone.id];
-    const ratio = found / COMBINATIONS_PER_ZONE;
+    const total = W.zones[zone.id].combos;
+    const ratio = found / total;
     const next = ZONE_MILESTONES.find(m => ratio < m.pct);
     const pills = ZONE_MILESTONES.map(m => `<span class="m-pill ${ratio >= m.pct ? "unlocked" : ""}" title="+${Math.round(m.bonus * 100)}% Biomassa">${m.label}</span>`).join("");
     setHTML(document.getElementById("zoneDetail"), `
-      <div>Catalogados: ${found.toLocaleString("pt-BR")} / ${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")}</div>
+      <div>${W.zones[zone.id].species.length} espécies vivem aqui</div>
+      <div>Catalogados: ${found.toLocaleString("pt-BR")} / ${total.toLocaleString("pt-BR")}</div>
       <div class="zone-trait"><strong>${ZONE_TRAITS[zone.id].name}</strong><br>${ZONE_TRAITS[zone.id].desc}</div>
       <div>Biomassa <b>x${formatNumber(zone.mult)}</b> · Marcos <b>x${getZoneMilestoneMultiplier(zone.id, stats.discoveredByZone).toFixed(2)}</b></div>
       <div class="milestone-pills">${pills}</div>
-      <div>${next ? `Faltam ${(Math.ceil(COMBINATIONS_PER_ZONE * next.pct) - found).toLocaleString("pt-BR")} espécies para o marco ${next.label} (+${Math.round(next.bonus * 100)}%).` : "Zona completa."}</div>
+      <div>${next ? `Faltam ${(Math.ceil(total * next.pct) - found).toLocaleString("pt-BR")} espécies para o marco ${next.label} (+${Math.round(next.bonus * 100)}%).` : "Zona completa."}</div>
     `);
   }
 
@@ -3324,9 +3825,9 @@
     }).join(""));
 
     const discoveredCount = stats.discoveredCount;
-    const pct = ((discoveredCount / TOTAL_COMBINATIONS) * 100).toFixed(4);
+    const pct = ((discoveredCount / W.total) * 100).toFixed(4);
     document.getElementById("navCatalogPct").textContent = `${pct}%`;
-    document.getElementById("catalogStatsLabel").textContent = `${discoveredCount.toLocaleString("pt-BR")} / ${TOTAL_COMBINATIONS.toLocaleString("pt-BR")} ESPÉCIES CATALOGADAS (${pct}%)`;
+    document.getElementById("catalogStatsLabel").textContent = `${discoveredCount.toLocaleString("pt-BR")} / ${W.total.toLocaleString("pt-BR")} ESPÉCIES CATALOGADAS (${pct}%)`;
 
     const pending = calculatePendingPrestige();
     const { dataBonus, rarityBonus } = getChallengeBonuses();
@@ -3476,13 +3977,14 @@
       outerLoop:
       for (const zId of targetZones) {
         const zone = ZONES[zId];
-        for (let sIdx = 0; sIdx < SPECIES_BY_ZONE[zId].length; sIdx++) {
-          for (let pIdx = 0; pIdx < PREFIXES.length; pIdx++) {
-            for (let sufIdx = 0; sufIdx < SUFFIXES.length; sufIdx++) {
+        const pool = W.zones[zId];
+        for (let sIdx = 0; sIdx < pool.species.length; sIdx++) {
+          for (let pIdx = 0; pIdx < pool.adj.length; pIdx++) {
+            for (let sufIdx = 0; sufIdx < pool.suffixes.length; sufIdx++) {
               for (const mIdx of mutList) {
                 const key = `${zId}-${pIdx}-${sIdx}-${sufIdx}-${mIdx}`;
                 if (!state.bestiary[key]) {
-                  const fullName = `${SPECIES_BY_ZONE[zId][sIdx]} ${PREFIXES[pIdx]} ${SUFFIXES[sufIdx]}`;
+                  const fullName = fishName(zId, pIdx, sIdx, sufIdx);
                   if (search && !fullName.toLowerCase().includes(search)) continue;
                   missingSamples.push({
                     key,
@@ -3639,11 +4141,12 @@
     return Object.assign({}, st, { v: 3, bestiary });
   }
 
-  function decodeEntry(key, raw) {
+  function decodeEntry(key, raw, world) {
     const m = KEY_RE.exec(key);
     if (!m || !raw) return null;
     const [zoneId, pIdx, sIdx, sufIdx, mIdx] = m.slice(1).map(Number);
-    if (!ZONES[zoneId] || !PREFIXES[pIdx] || !SPECIES_BY_ZONE[zoneId][sIdx] || !SUFFIXES[sufIdx] || !MUTATIONS[mIdx]) return null;
+    const pool = ZONES[zoneId] && world.zones[zoneId];
+    if (!pool || !pool.adj[pIdx] || !pool.species[sIdx] || !pool.suffixes[sufIdx] || !MUTATIONS[mIdx]) return null;
 
     let count, order, disc, last, weight, length, mask;
     if (Array.isArray(raw)) {
@@ -3668,11 +4171,13 @@
       rarMask: mask,
       zoneId,
       mutationId: mIdx,
-      name: `${SPECIES_BY_ZONE[zoneId][sIdx]} ${PREFIXES[pIdx]} ${SUFFIXES[sufIdx]}`,
+      name: fishName(zoneId, pIdx, sIdx, sufIdx, world),
       mutationName: MUTATIONS[mIdx].name,
       seed: hashString(key)
     };
   }
+
+  const isSaveId = id => typeof id === "string" && /^[a-z0-9]{6,40}$/.test(id);
 
   // Todo save externo (disco, nuvem, Base64) passa por aqui: nada de texto livre chega à tela.
   function sanitizeState(raw) {
@@ -3680,9 +4185,14 @@
       throw new Error("save inválido");
     }
     const st = defaultState();
-    if (typeof raw.saveId === "string" && /^[a-z0-9]{6,40}$/.test(raw.saveId)) st.saveId = raw.saveId;
+    if (isSaveId(raw.saveId)) st.saveId = raw.saveId;
     ["currency", "totalEarnedRun", "cycleProgress"].forEach(k => { st[k] = num(raw[k]); });
     ["actions", "totalCatches", "prestigeCount", "prestigeData", "discoveryCounter"].forEach(k => { st[k] = int(raw[k]); });
+    st.worldSeed = int(raw.worldSeed) % 2147483647; // ausente = oceano original
+    st.wiped = Array.isArray(raw.wiped) ? raw.wiped.filter(isSaveId).slice(-20) : [];
+    st.records = joinRecords((Array.isArray(raw.records) ? raw.records : [])
+      .map(r => ({ start: int(r && r.start), end: int(r && r.end) }))
+      .filter(r => r.start > 0 && r.end >= r.start && r.end < 4e12), []);
     st.lastTick = num(raw.lastTick, Date.now());
     st.clockHigh = num(raw.clockHigh);
     for (const k in st.upgrades) st.upgrades[k] = Math.min(2000, int(raw.upgrades && raw.upgrades[k]));
@@ -3700,13 +4210,23 @@
 
     let count = 0, maxOrder = 0;
     for (const key in (raw.bestiary || {})) {
-      const entry = decodeEntry(key, raw.bestiary[key]);
+      const entry = decodeEntry(key, raw.bestiary[key], getWorld(st.worldSeed));
       if (!entry) continue;
       st.bestiary[key] = entry;
       count += 1;
       if (entry.discoveredOrder > maxOrder) maxOrder = entry.discoveredOrder;
     }
     st.discoveryCounter = Math.max(st.discoveryCounter, maxOrder, count);
+    const validTime = t => t > 0 && t < 4e12;
+    st.startedAt = int(raw.startedAt);
+    st.startedApprox = !!raw.startedApprox;
+    if (!validTime(st.startedAt)) { // save anterior ao contador: usa o registro mais antigo
+      const dates = Object.values(st.bestiary).map(e => e.discoveredAt).concat(Object.values(st.achievements))
+        .map(d => Date.parse(d)).filter(validTime);
+      st.startedAt = dates.reduce((min, t) => Math.min(min, t), validTime(st.lastTick) ? st.lastTick : Date.now());
+      st.startedApprox = true;
+    }
+    st.completedAt = validTime(int(raw.completedAt)) ? int(raw.completedAt) : 0;
     st.selectedZone = ZONES[int(raw.selectedZone)] ? int(raw.selectedZone) : 0;
     st.contracts = sanitizeContracts(raw.contracts);
     return st;
@@ -3733,9 +4253,11 @@
 
   function adoptState(next) {
     state = next;
+    W = getWorld(state.worldSeed);
     rebuildStats();
     clampSelectedZone();
     ensureContracts();
+    refreshWorldLabels();
   }
 
   // ---------- armazenamento local: localStorage (rápido) + IndexedDB (sem o limite de ~5 MB) ----------
@@ -4027,6 +4549,7 @@
     const next = sanitizeState(row.save_data);
     await idbSet("backup_auto", JSON.stringify(serializeState())); // cópia do que será substituído
     if (next.saveId === state.saveId) mergeCollection(next, state);
+    next.records = joinRecords(next.records, state.records);
     adoptState(next);
     processOfflineProgress(offlineSeconds());
     setCloudMeta(row.updated_at);
@@ -4039,6 +4562,7 @@
 
   // Coleção e troféus só crescem: ao trocar de lado, nada do outro aparelho se perde.
   function mergeCollection(into, from) {
+    if (into.worldSeed !== from.worldSeed) return;
     for (const key in from.bestiary) {
       const a = into.bestiary[key], b = from.bestiary[key];
       if (!a) {
@@ -4058,6 +4582,11 @@
     }
     Object.assign(into.completedChallenges, from.completedChallenges);
     into.totalCatches = Math.max(into.totalCatches, from.totalCatches);
+    if (from.startedAt < into.startedAt) {
+      into.startedAt = from.startedAt;
+      into.startedApprox = from.startedApprox;
+    }
+    if (from.completedAt && (!into.completedAt || from.completedAt < into.completedAt)) into.completedAt = from.completedAt;
     into.discoveryCounter = Math.max(into.discoveryCounter, from.discoveryCounter, Object.keys(into.bestiary).length);
   }
 
@@ -4092,7 +4621,7 @@
   }
 
   async function reconcileCloud() {
-    if (!currentCloudUser || !ownsSession()) return;
+    if (!currentCloudUser || isResetting || !ownsSession()) return;
     const userId = currentCloudUser.id;
     const row = await fetchCloudRow();
     if (!currentCloudUser || currentCloudUser.id !== userId) return;
@@ -4115,7 +4644,9 @@
     }
 
     let choice = null;
-    if (meta && meta.syncedAt) {
+    if (Array.isArray(remote.wiped) && remote.wiped.includes(state.saveId)) {
+      choice = "remote"; // este save foi zerado de propósito em outro aparelho
+    } else if (meta && meta.syncedAt) {
       // 2. outro aparelho gravou o MESMO save: cede quem não teve ações do jogador
       if (remote.saveId === state.saveId) {
         const localExp = state.prestigeCount, remoteExp = int(remote.prestigeCount);
@@ -4154,8 +4685,10 @@
     if (choice === "remote") {
       await applyCloudRow(row);
     } else if (choice === "local") {
+      const other = sanitizeState(remote);
+      state.records = joinRecords(state.records, other.records);
       if (remote.saveId === state.saveId) {
-        mergeCollection(state, sanitizeState(remote));
+        mergeCollection(state, other);
         rebuildStats();
         refreshAll();
       }
@@ -4228,7 +4761,13 @@
       ["O save da nuvem será substituído pelo deste aparelho."], "ENVIAR");
     if (!ok) return;
     setCloudStatus("ENVIANDO SAVE PARA NUVEM...", "var(--accent-cyan)");
-    await queueCloud(() => pushCloud(true));
+    await queueCloud(async () => {
+      // um save zerado em outro aparelho não volta para a nuvem
+      const row = await fetchCloudRow();
+      const wiped = row && row.save_data.wiped;
+      if (Array.isArray(wiped) && wiped.includes(state.saveId)) return reconcileCloud();
+      return pushCloud(true);
+    });
   }
   window.cloudSave = cloudSave;
 
@@ -4273,7 +4812,7 @@
       return;
     }
 
-    const totalPct = ((entries.length / TOTAL_COMBINATIONS) * 100).toFixed(4);
+    const totalPct = ((entries.length / W.total) * 100).toFixed(4);
     const emissionDate = formatDateTimeBR(new Date().toISOString());
 
     const rowsHtml = entries.map(([key, item], idx) => {
@@ -4401,7 +4940,7 @@
   </div>
 
   <div class="summary-strip">
-    <div><strong>ESPÉCIES DESCOBERTAS:</strong> ${entries.length.toLocaleString("pt-BR")} / ${TOTAL_COMBINATIONS.toLocaleString("pt-BR")} (${totalPct}%)</div>
+    <div><strong>ESPÉCIES DESCOBERTAS:</strong> ${entries.length.toLocaleString("pt-BR")} / ${W.total.toLocaleString("pt-BR")} (${totalPct}%)</div>
     <div><strong>TOTAL DE CAPTURAS:</strong> ${formatNumber(state.totalCatches)}</div>
     <div><strong>EXPEDIÇÕES CONCLUÍDAS:</strong> ${state.prestigeCount}</div>
     <div><strong>DADOS ABISSAIS:</strong> ${formatNumber(state.prestigeData)}</div>
@@ -4457,6 +4996,8 @@
     if (!ok) return false;
     await idbSet("backup", JSON.stringify(serializeState()));
     next.saveId = state.saveId; // continua sendo o save deste aparelho
+    next.wiped = state.wiped;
+    next.records = joinRecords(state.records, next.records);
     next.clockHigh = state.clockHigh;
     next.actions = Math.max(next.actions, state.actions);
     next.lastTick = Date.now();
@@ -4512,29 +5053,69 @@
   window.restoreBackup = restoreBackup;
 
   async function hardReset() {
-    const ok = await confirmModal("Reiniciar tudo?", [
-      "Todo o progresso e o bestiário serão apagados permanentemente" + (currentCloudUser ? ", inclusive na nuvem." : ".")
-    ], "APAGAR TUDO");
-    if (!ok) return;
+    if (!loaded || isResetting || !ownsSession()) return;
+    const userId = sbClient && currentCloudUser ? currentCloudUser.id : null;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.id = "wipeConfirm";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Digite ZERAR para confirmar");
+    input.placeholder = "ZERAR";
+    input.addEventListener("input", () => {
+      document.getElementById("btnWipe").disabled = input.value.trim().toUpperCase() !== "ZERAR";
+    });
+    const confirmed = await askModal("Zerar tudo e recomeçar?", [
+      "Serão apagados: créditos, melhorias, expedições, Dados Abissais, doutrinas, protocolos, troféus, álbum, bestiário, contratos e backups locais. Só o histórico de tempos dos jogos zerados é mantido.",
+      userId ? "O save da nuvem também será substituído, e seus outros aparelhos passarão a usar o jogo novo."
+             : "Você não está conectado: só este aparelho será zerado. Se existe um save na nuvem, ele voltará quando você entrar. Para zerar de vez, cancele, entre na conta e zere de novo.",
+      "O novo oceano terá outras espécies em cada zona. Não há como desfazer. Para guardar uma cópia, cancele e exporte o save.",
+      "Para confirmar, digite ZERAR:",
+      input
+    ], [
+      { label: "CANCELAR", value: false },
+      { label: "APAGAR TUDO", value: true, css: "btn-danger", id: "btnWipe", disabled: true }
+    ]);
+    if (!confirmed) return;
+
     isResetting = true;
     await cloudChain;
     const fresh = defaultState();
     fresh.actions = state.actions + 1;
-    adoptState(fresh);
-    if (sbClient && currentCloudUser) {
-      setCloudStatus("ZERANDO SAVE E BESTIÁRIO NA NUVEM...", "var(--accent-amber)");
+    fresh.records = state.records;
+    const wiped = new Set(state.wiped.concat(state.saveId));
+    let meta = null;
+    if (userId) {
+      // a nuvem vai primeiro: se falhar, nada é apagado aqui
+      setCloudStatus("ZERANDO SAVE NA NUVEM...", "var(--accent-amber)");
       try {
-        const { error } = await sbClient.from(SUPABASE_TABLE).upsert(
-          { user_id: currentCloudUser.id, save_data: serializeState(), updated_at: new Date().toISOString() },
-          { onConflict: "user_id" });
-        if (error) alert("Aviso ao zerar na nuvem: " + error.message);
-      } catch (e) { alert("Aviso ao zerar na nuvem: " + e.message); }
+        const row = await fetchCloudRow();
+        if (row) {
+          [].concat(row.save_data.wiped || [], row.save_data.saveId).filter(isSaveId).forEach(id => wiped.add(id));
+          try { fresh.records = joinRecords(fresh.records, sanitizeState(row.save_data).records); } catch (e) { /* save ilegível na nuvem */ }
+        }
+        fresh.wiped = Array.from(wiped).slice(-20);
+        const { data, error } = await sbClient.from(SUPABASE_TABLE)
+          .upsert({ user_id: userId, save_data: serializeState(fresh), updated_at: new Date().toISOString() }, { onConflict: "user_id" })
+          .select("updated_at");
+        if (error) throw error;
+        const saved = Array.isArray(data) ? data[0] : data;
+        if (saved) meta = { userId, saveId: fresh.saveId, syncedAt: saved.updated_at, actions: fresh.actions };
+      } catch (e) {
+        isResetting = false;
+        cloudError("ERRO AO ZERAR NA NUVEM", e);
+        await askModal("Não foi possível zerar", [
+          "A nuvem não respondeu. Nada foi apagado neste aparelho. Verifique a conexão e tente de novo."
+        ], [{ label: "FECHAR", value: true }]);
+        return;
+      }
     }
-    [SAVE_KEY, LEGACY_SAVE_KEY, CLOUD_META_KEY].forEach(lsRemove);
+    fresh.wiped = Array.from(wiped).slice(-20);
+    [SAVE_KEY, LEGACY_SAVE_KEY, CLOUD_META_KEY, MARKER_KEY].forEach(lsRemove);
     await idbClear();
-    const json = JSON.stringify(serializeState());
-    lsSet(SAVE_KEY, json);
+    const json = JSON.stringify(serializeState(fresh));
+    if (lsSet(SAVE_KEY, json)) lsSet(MARKER_KEY, String(fresh.lastTick));
     await idbSet("save", json);
+    if (meta) lsSet(CLOUD_META_KEY, JSON.stringify(meta));
     location.reload();
   }
   window.hardReset = hardReset;
@@ -4555,9 +5136,19 @@
       if (opt.value !== "all") {
         const z = ZONES[Number(opt.value)];
         const found = discoveredByZone[z.id];
-        opt.textContent = `${z.name} (${z.min.toLocaleString("pt-BR")}m - ${z.max.toLocaleString("pt-BR")}m) — ${found.toLocaleString("pt-BR")}/${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")}`;
+        opt.textContent = `${z.name} (${z.min.toLocaleString("pt-BR")}m - ${z.max.toLocaleString("pt-BR")}m) — ${found.toLocaleString("pt-BR")}/${W.zones[z.id].combos.toLocaleString("pt-BR")}`;
       }
     });
+  }
+
+  // Rótulos que dependem do oceano do save ativo.
+  function refreshWorldLabels() {
+    document.getElementById("combCountTag").textContent = `${W.total.toLocaleString("pt-BR")} ESPÉCIES CATALOGÁVEIS`;
+    Array.from(document.getElementById("albumZone").options).forEach(opt => {
+      const z = ZONES[Number(opt.value)];
+      opt.textContent = `${z.name} (${W.zones[z.id].species.length} espécies)`;
+    });
+    if (document.getElementById("tab-album").classList.contains("active")) renderAlbum();
   }
 
   function initFilters() {
@@ -4568,7 +5159,7 @@
     ZONES.forEach(z => {
       const opt = document.createElement("option");
       opt.value = z.id;
-      opt.textContent = `${z.name} (${z.min.toLocaleString("pt-BR")}m - ${z.max.toLocaleString("pt-BR")}m) — 0/${COMBINATIONS_PER_ZONE.toLocaleString("pt-BR")}`;
+      opt.textContent = `${z.name} (${z.min.toLocaleString("pt-BR")}m - ${z.max.toLocaleString("pt-BR")}m) — 0/${W.zones[z.id].combos.toLocaleString("pt-BR")}`;
       fZone.appendChild(opt);
     });
 
@@ -4580,12 +5171,14 @@
       fRarity.appendChild(opt);
     });
 
-    document.getElementById("combCountTag").textContent = `${TOTAL_COMBINATIONS.toLocaleString("pt-BR")} ESPÉCIES CATALOGÁVEIS`;
+    refreshWorldLabels();
   }
 
   let lastFrame = Date.now();
   function gameLoop() {
     if (!ownsSession()) return;
+    updateClock();
+    announceCompletion();
     if (ensureContracts()) updateUI();
     tickSignal();
     const now = Date.now();
