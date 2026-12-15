@@ -1,74 +1,87 @@
-BATISFERA // ABYSSAL
+Batisfera // Abyssal
 
-Pesca Abissal Contemplativa — Um jogo incremental (idle/incremental) minimalista de exploração batimétrica profunda, coleta autônoma e catalogação taxonômica em arquivo único.
+Jogo idle de pesca abissal, contemplativo, em um único arquivo HTML. Você desce numa batisfera, escaneia o fundo do oceano e cataloga criaturas que ninguém nunca viu. O jogo continua trabalhando com a aba fechada.
 
-Visão Geral
+Funciona no navegador, no computador e no celular, sem instalar nada.
+Salva no próprio aparelho e, se você quiser, sincroniza o progresso entre aparelhos pela conta (Supabase).
+Pode ser instalado como aplicativo (PWA) e funciona offline depois da primeira visita.
+Como jogar
+A Sonda & Captura pesca sozinha. Cada captura rende créditos e registra uma criatura no bestiário.
+Gaste créditos em Engenharia (linha, casco, isca, sonar) para descer mais fundo e pescar mais rápido.
+Cada nova zona tem peixes, tamanhos e comportamento próprios. Ao catalogar 1% e 5% de uma zona, ela dá bônus permanentes.
+Nova Expedição reinicia a descida em troca de Dados Abissais, que dão bônus permanentes e compram Doutrinas da Sonda.
+Os Protocolos são desafios opcionais (por exemplo, o Sonar Silenciado) com recompensas especiais.
+Contratos diários, sinais raros (toque para capturar uma criatura Rara ou melhor) e conquistas dão objetivos extras.
+Ao voltar de uma ausência longa, o relatório mostra o que foi coletado e as três melhores capturas.
+Zonas
 
-BATISFERA // ABYSSAL coloca você no comando de uma sonda autônoma de longo alcance operando em estratos oceânicos que vão da superfície (0 m) até a Singularidade Abissal (50.000 m).
+Epipelágica, Mesopelágica, Batipelágica, Planície Abissal, Fossa Hadal Superior, Fenda Tectônica, Manto Suboceânico, Câmara Hidrotermal, Núcleo Barométrico e Singularidade Abissal (de 200 m a 50.000 m).
 
-Projetado com estética de terminal científico escuro, tipografia monoespaçada e ilustração vetorial procedural em <svg>, o jogo funciona de maneira 100% autônoma — inclusive calculando coletas acumuladas durante períodos offline com base em carimbo de tempo real (UTC).
+Oceano procedural
 
-Principais Recursos
+Cada jogo novo sorteia um oceano. Nele, cada zona tem:
 
-1. Sonda & Captura Batimétrica (0 m – 50.000 m)
+16 a 40 espécies, com nomes de animais marinhos coerentes com o ambiente (por exemplo Sardinha-de-Prata Amarelada dos Costões);
+adjetivos e complementos próprios, combinados com 4 mutações, somando 25.600 variantes por zona;
+o total é sempre de 250 espécies e 256.000 variantes em todo o oceano.
 
-10 Estratos Oceânicos: Da Zona Epipelágica até a Singularidade Abissal, cada camada exige resistência estrutural de casco e comprimento de linha adequados.
+Cada animal tem silhueta própria: a sardinha parece sardinha, o peixe-leão tem as barbatanas em leque, o tubarão-martelo tem a cabeça em T, e assim por diante.
 
-Ilustração Vetorial Procedural: Cada espécime é desenhado dinamicamente via <svg> determinístico gerado a partir de sua semente taxonômica (hash FNV-1a + PRNG Mulberry32), variando proporções de corpo, nadadeiras, espinhos, olhos e iscas bioluminescentes.
+Zerar o jogo
 
-Marcos de Catalogação por Zona: Descobrir 10%, 25%, 50% e 100% das espécies de uma profundidade desbloqueia multiplicadores permanentes de biomassa (+10%, +25%, +60% e +150%) naquela camada.
+O jogo é considerado zerado quando todas as 256.000 variantes são catalogadas. Um contador de tempo, no topo da tela e em Sistema, mostra quanto tempo o jogo atual levou. O contador corre também com o jogo fechado e para na última captura. O histórico de tempos dos jogos zerados é mantido.
 
-2. Bestiário Combinatório (256.000 Espécies)
+Para recomeçar do zero, use ZERAR TUDO E RECOMEÇAR, em Sistema. É preciso digitar ZERAR para confirmar. Isso apaga o progresso local e o da nuvem, e sorteia um oceano novo. Só o histórico de tempos é mantido.
 
-Banco taxonômico gerado pela combinação de 10 zonas × 25 espécies base × 16 prefixos × 16 sufixos × 4 mutações (Forma Basal, Mutação Bioluminescente, Mutação Gigantismo e Mutação Polimórfica).
+Arquivos
+Arquivo	Para que serve
+index.html	O jogo inteiro (HTML, CSS e JavaScript)
+sw.js	Service worker: funcionamento offline
+manifest.webmanifest	Dados da instalação como aplicativo
+icon-192.png, icon-512.png	Ícones do aplicativo
+supabase_politicas.sql	Consultas para conferir as regras de acesso do Supabase
 
-8 Graus de Raridade: Comum, Incomum, Raro, Abissal, Ancestral, Anômalo, Relíquia e Mitológico.
+Publique todos os arquivos juntos, na mesma pasta, em um endereço https. Só o index.html já roda, mas o modo offline e a instalação dependem dos outros.
 
-Filtros Avançados: Inspeção de espécies Catalogadas ou Não Catalogadas (exibidas como silhuetas de sonar [x0]), filtro por profundidade, raridade, mutação, busca textual e ordenação por ordem cronológica de descoberta (1ª → Última).
+Executar
 
-3. Engenharia & Curva de Dificuldade Estendida
+Para testar no computador, sirva a pasta por HTTP (o service worker não funciona abrindo o arquivo direto):
 
-5 Sistemas Aprimoráveis: Linha de Titânio, Casco de Pressão Hidrostática, Automação do Guincho Contínuo, Isca Biológica Sintética e Sonar de Ressonância Rara.
+bash
+python3 -m http.server 8080
+# abra http://localhost:8080
 
-Escala exponencial severa calibrada para progressão contemplativa de longo prazo.
+Para publicar, o GitHub Pages serve (Settings → Pages → branch main, pasta raiz).
 
-4. Prestígio, Doutrinas & Desafios de Expedição
+Salvamento e sincronização
+Local: o progresso é salvo a cada poucos segundos no localStorage e no IndexedDB. Se um deles falhar, o outro mantém o jogo.
+Nuvem (opcional): entre com e-mail e senha em Sistema. O progresso é enviado ao Supabase na tabela batisfera_saves (user_id, save_data, updated_at).
+Sem sobrescrita silenciosa: se os dois aparelhos têm progressos diferentes, o jogo pergunta qual manter e guarda uma cópia do que for descartado. As coleções (bestiário e conquistas) são unidas quando o save é o mesmo jogo.
+Backups: o jogo guarda cópias de segurança locais e permite restaurá-las. Também é possível exportar e importar o save em arquivo.
+Atualização: se atualizar o jogo, atualize todos os aparelhos ao mesmo tempo e exporte o save antes. Versões antigas não leem o formato novo.
+Configurar o seu próprio Supabase
+Crie um projeto em supabase.com e ative o login por e-mail.
+Crie a tabela:
+sql
+create table public.batisfera_saves (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  save_data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+Ative o RLS e crie as políticas do bloco comentado de supabase_politicas.sql, para que cada conta acesse só o próprio save.
+No index.html, troque SUPABASE_URL e SUPABASE_ANON_KEY pela URL e pela chave publishable/anon do seu projeto. Essa chave é pública por desenho; a proteção vem do RLS.
 
-Nova Expedição (Prestígio): Reinicia créditos e melhorias de engenharia para converter a biomassa acumulada em Dados Abissais permanentes (+10% de rendimento global por unidade), preservando todo o Bestiário.
+Sem essas constantes válidas, o jogo funciona normalmente, só que sem nuvem.
 
-Árvore de Pesquisa (Doutrinas da Sonda): Três ramos permanentes financiados com Dados Abissais:
+O index.html deste repositório aponta para o projeto Supabase do autor. Se você publicar uma cópia, use o seu.
 
-Ramo I — Telemetria: Chance de re-rolar duplicatas em busca de espécies inéditas e sintonização de raridade.
-
-Ramo II — Extração: Bônus global de biomassa e valorização de espécimes mutantes.
-
-Ramo III — Estabilidade Estrutural: Profundidade inicial ampliada e redução do tempo de ciclo do guincho.
-
-4 Protocolos de Desafio: Restrições opcionais ativáveis antes de iniciar uma nova expedição (como proibição de melhorias no guincho, trava de profundidade em 200 m, proibição de iscas ou limite de nível de casco/linha) que concedem bônus permanentes de Dados Abissais e raridade.
-
-5. Persistência & Simulação Offline
-
-Salvamento automático em localStorage a cada 15 segundos e ao fechar a aba.
-
-Cálculo de progresso offline baseado no tempo decorrido desde a última sessão ativa.
-
-Exportação e importação manual do progresso completo em string Base64.
-
-Como Executar
-
-O projeto não requer servidor, compilação ou instalação de pacotes:
-
-Faça o download do arquivo index-v7.html (ou renomeie-o para index.html).
-
-Abra o arquivo diretamente em qualquer navegador moderno (Chrome, Firefox, Edge, Safari) ou hospede-o gratuitamente via GitHub Pages.
-
-Estrutura Técnica
-
-.
-├── index.html   # Aplicação completa (HTML5 + CSS3 + Vanilla JS + SVG Procedural)
-└── README.md       # Documentação do repositório
-
-
-Zero dependências externas: Sem frameworks, bibliotecas de ícones ou chamadas de rede.
-
-Persistência: Chave batisfera_abyssal_save_v2 no localStorage.
+Detalhes técnicos
+Um único arquivo, sem build e sem dependências próprias. A única biblioteca externa é o @supabase/supabase-js v2, carregado por CDN.
+O tempo offline é calculado ao voltar, com limite e proteção contra relógio do aparelho adiantado ou atrasado.
+Os desenhos das criaturas são SVG gerados por código, sem imagens.
+O som é sintetizado com WebAudio e vem desligado por padrão.
+Interface responsiva, com botões de pelo menos 44 px, campos de 16 px (sem zoom no iOS) e menu fixo no rodapé do celular.
+Limitações conhecidas
+A sincronização foi testada com um Supabase simulado, não com um projeto real.
+Foi testado em Chromium (desktop e emulação de celular). Não foi testado em aparelhos físicos nem no Safari.
+Se o relógio do aparelho for adiantado e depois corrigido, a coleta offline só volta a contar quando a hora real alcançar a anterior.
