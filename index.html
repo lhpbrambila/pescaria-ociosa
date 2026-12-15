@@ -1277,7 +1277,7 @@
       <p class="time-big" id="timeElapsed">0s</p>
       <p class="mono-note" id="timeStarted"></p>
       <dl class="time-list" id="timeMarks"></dl>
-      <p class="mono-note">O jogo é zerado quando o álbum fica completo. O relógio conta desde o início, também com o jogo fechado.</p>
+      <p class="mono-note">O jogo é zerado quando todas as espécies (variantes) do oceano são catalogadas. O relógio conta desde o início, também com o jogo fechado.</p>
       <div id="timeRecords"></div>
     </div>
     <div class="box">
@@ -1759,7 +1759,7 @@
       worldSeed: newWorldSeed(),
       startedAt: Date.now(), // início deste jogo
       startedApprox: false, // save anterior ao contador: início estimado
-      completedAt: 0, // momento em que o álbum ficou completo
+      completedAt: 0, // momento em que a última espécie foi catalogada
       records: [], // jogos já zerados; é a única coisa que sobrevive a "zerar tudo"
       wiped: [], // saves apagados de propósito: outros aparelhos não os trazem de volta
       actions: 0,
@@ -2063,7 +2063,7 @@
     stats = emptyStats();
     for (const key in state.bestiary) addEntryToStats(key, state.bestiary[key]);
     // álbum completado por união entre aparelhos, ou save anterior ao contador
-    if (!state.completedAt && stats.speciesCount >= W.speciesTotal) completeGame(albumFinishedAt(state));
+    if (!state.completedAt && stats.discoveredCount >= W.total) completeGame(albumFinishedAt(state));
   }
 
   // ---------- tempo de jogo ----------
@@ -2079,14 +2079,11 @@
     return Array.from(byStart.values()).sort((x, y) => x.end - y.end).slice(-20);
   }
 
-  // Momento em que entrou a última criatura que faltava, deduzido do bestiário.
+  // Momento em que entrou a última espécie que faltava, deduzido do bestiário.
   function albumFinishedAt(st) {
-    const first = {};
-    for (const key in st.bestiary) {
-      const id = speciesKeyOf(key), t = Date.parse(st.bestiary[key].discoveredAt) || 0;
-      if (t && (!first[id] || t < first[id])) first[id] = t;
-    }
-    return Object.values(first).reduce((max, t) => Math.max(max, t), 0);
+    let last = 0;
+    for (const key in st.bestiary) last = Math.max(last, Date.parse(st.bestiary[key].discoveredAt) || 0);
+    return last;
   }
 
   function completeGame(when) {
@@ -2121,7 +2118,7 @@
         seed: fish.seed
       };
       addEntryToStats(fish.key, entry);
-      if (!state.completedAt && stats.speciesCount >= W.speciesTotal) {
+      if (!state.completedAt && stats.discoveredCount >= W.total) {
         completeGame(Date.parse(iso));
         celebrate = true;
       }
@@ -3114,7 +3111,7 @@
       ["Meio álbum (125 criaturas)", reached("alb_125")],
       ["Última zona alcançada", reached("dep_43000")],
       ["Fundo absoluto (50.000 m)", reached("dep_50000")],
-      [`Álbum completo (${stats.speciesCount}/${W.speciesTotal})`, state.completedAt]
+      [`Todas catalogadas (${stats.discoveredCount.toLocaleString("pt-BR")}/${W.total.toLocaleString("pt-BR")})`, state.completedAt]
     ].map(([label, t]) => `<dt>${label}</dt><dd>${since(t)}</dd>`).join(""));
     setHTML(document.getElementById("timeRecords"), state.records.length ? `
       <p class="mono-note">JOGOS ZERADOS</p>
@@ -3129,7 +3126,7 @@
     notify(`JOGO ZERADO EM ${time}`, "TEMPO");
     saveGame();
     askModal("Você zerou a Batisfera!", [
-      `As ${W.speciesTotal} criaturas do álbum foram registradas.`,
+      `As ${W.total.toLocaleString("pt-BR")} espécies do oceano foram catalogadas.`,
       `Tempo de jogo: ${time}.`,
       "Você pode continuar pescando ou usar ZERAR TUDO E RECOMEÇAR, em Sistema. O tempo fica no histórico."
     ], [{ label: "CONTINUAR", value: true, css: "btn-primary" }]);
